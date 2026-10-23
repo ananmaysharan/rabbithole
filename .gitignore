@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+node_modules/
+data/
+.DS_Store
+
+# Local settings, credentials and generated files
+.DS_Store
+.env
+.env.*
+!.env.example
+.claude/
+node_modules/
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate

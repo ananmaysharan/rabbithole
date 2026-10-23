@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>marginalia</title>
+<link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+<div id="top">
+  <span id="user"></span>
+  <a href="#" id="map">map</a>
+  <button id="sync" type="button">sync</button>
+  <span id="status"></span>
+  <input id="search" type="search" placeholder="search" autocomplete="off">
+  <button id="back" type="button">back</button>
+  <button id="forward" type="button">forward</button>
+</div>
+<div id="main">
+  <canvas id="canvas"></canvas>
+  <div id="grid" hidden></div>
+  <div id="stack"></div>
+</div>
+<div id="panel"></div>
+<script src="/d3.min.js"></script>
+<script src="/public/app.js"></script>
+</body>
+</html>
