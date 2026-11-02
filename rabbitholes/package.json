@@ -1,0 +1,18 @@
+{
+  "name": "rabbit-holes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "index:credits": "node --env-file=.env.local scripts/index-credits.mjs",
+    "index:wikipedia": "node scripts/index-wikipedia.mjs",
+    "index:soundtracks": "node --env-file=.env.local scripts/index-soundtracks.mjs",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "d3-hierarchy": "3.1.2"
+  },
+  "devDependencies": {
+    "vite": "8.3.0"
+  }
+}

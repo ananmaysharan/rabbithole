@@ -1,0 +1,545 @@
+{
+  "films": {
+    "128": {
+      "wikidataId": "Q186572",
+      "soundtracks": [
+        {
+          "releaseGroupId": "f2fb9668-c182-3171-9ef8-cf3721f35e1f",
+          "sources": [
+            "http://www.wikidata.org/entity/Q11280067",
+            "https://www.imdb.com/title/tt0119698/"
+          ]
+        }
+      ]
+    },
+    "155": {
+      "wikidataId": "Q163872",
+      "soundtracks": [
+        {
+          "releaseGroupId": "61618612-a433-30c3-81d0-4d7df75d7cee",
+          "sources": [
+            "http://www.wikidata.org/entity/Q2393298",
+            "https://www.imdb.com/title/tt0468569/"
+          ]
+        }
+      ]
+    },
+    "686": {
+      "wikidataId": "Q270215",
+      "soundtracks": [
+        {
+          "releaseGroupId": "785b6077-fffc-3dad-835b-8004566f89f9",
+          "sources": [
+            "http://www.wikidata.org/entity/Q2995397",
+            "https://www.imdb.com/title/tt0118884/"
+          ]
+        }
+      ]
+    },
+    "752": {
+      "wikidataId": "Q5890",
+      "soundtracks": [
+        {
+          "releaseGroupId": "45368484-77ac-3969-bc8c-0a7a6479412c",
+          "sources": [
+            "http://www.wikidata.org/entity/Q851896",
+            "https://www.imdb.com/title/tt0434409/"
+          ]
+        }
+      ]
+    },
+    "786": {
+      "wikidataId": "Q726294",
+      "soundtracks": [
+        {
+          "releaseGroupId": "563edbcc-3fe4-3d19-816c-58f8fb173a3c",
+          "sources": [
+            "http://www.wikidata.org/entity/Q4733948",
+            "https://www.imdb.com/title/tt0181875/"
+          ]
+        }
+      ]
+    },
+    "8079": {
+      "wikidataId": "Q330468",
+      "soundtracks": [
+        {
+          "releaseGroupId": "83c2f2cd-fc18-3bcc-b54f-693dd20af4e7",
+          "sources": [
+            "https://www.imdb.com/title/tt1024943/"
+          ]
+        }
+      ]
+    },
+    "11049": {
+      "wikidataId": "Q901145",
+      "soundtracks": []
+    },
+    "14194": {
+      "wikidataId": "Q517398",
+      "soundtracks": [
+        {
+          "releaseGroupId": "0249a674-a921-3c63-87b9-337d7c841ce0",
+          "sources": [
+            "https://www.imdb.com/title/tt0441048/"
+          ]
+        }
+      ]
+    },
+    "14752": {
+      "wikidataId": "Q370313",
+      "soundtracks": [
+        {
+          "releaseGroupId": "49193507-8fc7-39fb-87b2-4f0f70b5c4da",
+          "sources": [
+            "http://www.wikidata.org/entity/Q5276607",
+            "https://www.imdb.com/title/tt0292490/"
+          ]
+        }
+      ]
+    },
+    "16727": {
+      "wikidataId": "Q1557308",
+      "soundtracks": [
+        {
+          "releaseGroupId": "7c14f399-09d2-367f-9433-3d8dd4c8d963",
+          "sources": [
+            "https://www.imdb.com/title/tt0433416/"
+          ]
+        }
+      ]
+    },
+    "157336": {
+      "wikidataId": "Q13417189",
+      "soundtracks": [
+        {
+          "releaseGroupId": "4513c7b9-854e-457f-81d6-3dbeb001beb8",
+          "sources": [
+            "http://www.wikidata.org/entity/Q18552823",
+            "https://www.imdb.com/title/tt0816692/"
+          ]
+        }
+      ]
+    },
+    "168672": {
+      "wikidataId": "Q9013673",
+      "soundtracks": [
+        {
+          "releaseGroupId": "1655d696-7347-46e1-a18c-4078a6dd9930",
+          "sources": [
+            "http://www.wikidata.org/entity/Q116291153",
+            "https://www.imdb.com/title/tt1800241/"
+          ]
+        }
+      ]
+    },
+    "425274": {
+      "wikidataId": "Q65146722",
+      "soundtracks": []
+    },
+    "508883": {
+      "wikidataId": "Q47482560",
+      "soundtracks": []
+    },
+    "533535": {
+      "wikidataId": "Q102180106",
+      "soundtracks": [
+        {
+          "releaseGroupId": "21c26877-783a-41eb-8211-8baa14b2ec7e",
+          "sources": [
+            "http://www.wikidata.org/entity/Q127566793"
+          ]
+        }
+      ]
+    },
+    "534780": {
+      "wikidataId": "Q44612834",
+      "soundtracks": [
+        {
+          "releaseGroupId": "de26d024-05e7-40f8-8cce-df72e1160b38",
+          "sources": [
+            "http://www.wikidata.org/entity/Q111167926",
+            "https://www.imdb.com/title/tt8108198/"
+          ]
+        }
+      ]
+    },
+    "575265": {
+      "wikidataId": "Q61876374",
+      "soundtracks": [
+        {
+          "releaseGroupId": "40774e63-4566-4eb5-92bb-676462393227",
+          "sources": [
+            "http://www.wikidata.org/entity/Q134664877"
+          ]
+        }
+      ]
+    },
+    "603692": {
+      "wikidataId": "Q80322358",
+      "soundtracks": [
+        {
+          "releaseGroupId": "e7b50c2e-2c96-42d9-9ca5-d95c20b692b6",
+          "sources": [
+            "https://www.imdb.com/title/tt10366206/"
+          ]
+        }
+      ]
+    },
+    "617126": {
+      "wikidataId": "Q105105219",
+      "soundtracks": [
+        {
+          "releaseGroupId": "fcd8862d-8fce-45bf-b83b-2f5c30fe0fa4",
+          "sources": [
+            "http://www.wikidata.org/entity/Q135440231"
+          ]
+        }
+      ]
+    },
+    "661539": {
+      "wikidataId": "Q118175825",
+      "soundtracks": []
+    },
+    "666277": {
+      "wikidataId": "Q116025865",
+      "soundtracks": []
+    },
+    "677179": {
+      "wikidataId": "Q110664384",
+      "soundtracks": [
+        {
+          "releaseGroupId": "d5cb0ea6-680d-4c0f-a5e1-3092e17134ac",
+          "sources": [
+            "https://www.imdb.com/title/tt11145118/"
+          ]
+        }
+      ]
+    },
+    "687163": {
+      "wikidataId": "Q107105860",
+      "soundtracks": []
+    },
+    "693134": {
+      "wikidataId": "Q109228991",
+      "soundtracks": [
+        {
+          "releaseGroupId": "8d636319-e0bf-425b-aa12-1c3a13e4488a",
+          "sources": [
+            "http://www.wikidata.org/entity/Q124606081"
+          ]
+        }
+      ]
+    },
+    "695721": {
+      "wikidataId": "Q96377121",
+      "soundtracks": [
+        {
+          "releaseGroupId": "85da66c0-d661-4fa9-98c3-1d7a5e4ec9c2",
+          "sources": [
+            "http://www.wikidata.org/entity/Q123467713",
+            "https://www.imdb.com/title/tt10545296/"
+          ]
+        },
+        {
+          "releaseGroupId": "6ef6f0f8-9d24-430f-9704-0862cb566fbd",
+          "sources": [
+            "http://www.wikidata.org/entity/Q123603358"
+          ]
+        }
+      ]
+    },
+    "718930": {
+      "wikidataId": "Q99900595",
+      "soundtracks": [
+        {
+          "releaseGroupId": "9d122907-1a2d-44d8-94f2-14b0ca96716f",
+          "sources": [
+            "https://www.imdb.com/title/tt12593682/"
+          ]
+        }
+      ]
+    },
+    "793992": {
+      "wikidataId": "Q110873634",
+      "soundtracks": []
+    },
+    "803796": {
+      "wikidataId": "Q130268157",
+      "soundtracks": [
+        {
+          "releaseGroupId": "59f47b29-50dd-4335-a81b-02297c790208",
+          "sources": [
+            "http://www.wikidata.org/entity/Q135189418"
+          ]
+        }
+      ]
+    },
+    "812583": {
+      "wikidataId": "Q115931717",
+      "soundtracks": []
+    },
+    "839369": {
+      "wikidataId": "Q115367024",
+      "soundtracks": []
+    },
+    "840430": {
+      "wikidataId": "Q112114745",
+      "soundtracks": []
+    },
+    "911430": {
+      "wikidataId": "Q114246242",
+      "soundtracks": [
+        {
+          "releaseGroupId": "bcaf4c17-e1c3-4c47-a691-c243a0753ac0",
+          "sources": [
+            "https://www.imdb.com/title/tt16311594/"
+          ]
+        }
+      ]
+    },
+    "929204": {
+      "wikidataId": "Q126390903",
+      "soundtracks": []
+    },
+    "937287": {
+      "wikidataId": "Q111458251",
+      "soundtracks": [
+        {
+          "releaseGroupId": "5f2a4d8a-3511-4656-9c9a-0ad5c604a421",
+          "sources": [
+            "http://www.wikidata.org/entity/Q125618587"
+          ]
+        }
+      ]
+    },
+    "950028": {
+      "wikidataId": "Q134083296",
+      "soundtracks": []
+    },
+    "969681": {
+      "wikidataId": "Q113244935",
+      "soundtracks": []
+    },
+    "1035259": {
+      "wikidataId": "Q125908027",
+      "soundtracks": []
+    },
+    "1051786": {
+      "wikidataId": null,
+      "soundtracks": []
+    },
+    "1054867": {
+      "wikidataId": "Q117085614",
+      "soundtracks": []
+    },
+    "1061474": {
+      "wikidataId": "Q116547790",
+      "soundtracks": []
+    },
+    "1136867": {
+      "wikidataId": "Q125726790",
+      "soundtracks": []
+    },
+    "1154538": {
+      "wikidataId": "Q126086666",
+      "soundtracks": []
+    },
+    "1158915": {
+      "wikidataId": "Q123855936",
+      "soundtracks": []
+    },
+    "1163194": {
+      "wikidataId": "Q124714626",
+      "soundtracks": []
+    },
+    "1196946": {
+      "wikidataId": "Q136673072",
+      "soundtracks": []
+    },
+    "1201015": {
+      "wikidataId": "Q124797679",
+      "soundtracks": []
+    },
+    "1233413": {
+      "wikidataId": "Q125473145",
+      "soundtracks": [
+        {
+          "releaseGroupId": "da48070c-89ad-49be-a7ed-6ae4c87cad19",
+          "sources": [
+            "http://www.wikidata.org/entity/Q134303659",
+            "https://www.imdb.com/title/tt31193180/"
+          ]
+        },
+        {
+          "releaseGroupId": "d4508bee-091c-4369-8972-2bce689fc443",
+          "sources": [
+            "https://www.imdb.com/title/tt31193180/"
+          ]
+        }
+      ]
+    },
+    "1267905": {
+      "wikidataId": "Q126810973",
+      "soundtracks": []
+    },
+    "1282440": {
+      "wikidataId": "Q137799437",
+      "soundtracks": []
+    },
+    "1291608": {
+      "wikidataId": "Q135230927",
+      "soundtracks": [
+        {
+          "releaseGroupId": "62d6ca4c-816f-41b3-9c87-905ca07bd0ab",
+          "sources": [
+            "http://www.wikidata.org/entity/Q137441575"
+          ]
+        }
+      ]
+    },
+    "1306368": {
+      "wikidataId": "Q131189949",
+      "soundtracks": []
+    },
+    "1314481": {
+      "wikidataId": "Q134611972",
+      "soundtracks": []
+    },
+    "1317288": {
+      "wikidataId": "Q130118681",
+      "soundtracks": [
+        {
+          "releaseGroupId": "76182837-24ae-4057-8a30-49d5d24fd275",
+          "sources": [
+            "https://www.imdb.com/title/tt32916440/"
+          ]
+        }
+      ]
+    },
+    "1325734": {
+      "wikidataId": "Q130590402",
+      "soundtracks": []
+    },
+    "1329016": {
+      "wikidataId": "Q136311776",
+      "soundtracks": []
+    },
+    "1368337": {
+      "wikidataId": "Q131547207",
+      "soundtracks": [
+        {
+          "releaseGroupId": "8bad894a-d2e0-47d8-8cb3-c7195401a269",
+          "sources": [
+            "http://www.wikidata.org/entity/Q140596987"
+          ]
+        }
+      ]
+    },
+    "1375441": {
+      "wikidataId": "Q133273688",
+      "soundtracks": []
+    },
+    "1417941": {
+      "wikidataId": "Q136601804",
+      "soundtracks": []
+    },
+    "1591399": {
+      "wikidataId": "Q137368494",
+      "soundtracks": []
+    },
+    "1765072": {
+      "wikidataId": "Q141336617",
+      "soundtracks": []
+    }
+  },
+  "albums": {
+    "76182837-24ae-4057-8a30-49d5d24fd275": {
+      "title": "Marty Supreme (Original Soundtrack)"
+    },
+    "785b6077-fffc-3dad-835b-8004566f89f9": {
+      "title": "Contact: Music From the Motion Picture"
+    },
+    "bcaf4c17-e1c3-4c47-a691-c243a0753ac0": {
+      "title": "F1 The Album"
+    },
+    "49193507-8fc7-39fb-87b2-4f0f70b5c4da": {
+      "title": "Dil Chahta Hai"
+    },
+    "45368484-77ac-3969-bc8c-0a7a6479412c": {
+      "title": "V for Vendetta"
+    },
+    "d4508bee-091c-4369-8972-2bce689fc443": {
+      "title": "Sinners (Original Motion Picture Score)"
+    },
+    "da48070c-89ad-49be-a7ed-6ae4c87cad19": {
+      "title": "Sinners: Original Motion Picture Soundtrack"
+    },
+    "61618612-a433-30c3-81d0-4d7df75d7cee": {
+      "title": "The Dark Knight"
+    },
+    "f2fb9668-c182-3171-9ef8-cf3721f35e1f": {
+      "title": "もののけ姫 サウンドトラック"
+    },
+    "0249a674-a921-3c63-87b9-337d7c841ce0": {
+      "title": "Dhoom 2: Back in Action"
+    },
+    "83c2f2cd-fc18-3bcc-b54f-693dd20af4e7": {
+      "title": "Om Shanti Om"
+    },
+    "4513c7b9-854e-457f-81d6-3dbeb001beb8": {
+      "title": "Interstellar: Original Motion Picture Soundtrack"
+    },
+    "85da66c0-d661-4fa9-98c3-1d7a5e4ec9c2": {
+      "title": "Music From & Inspired by The Hunger Games: The Ballad of Songbirds & Snakes"
+    },
+    "de26d024-05e7-40f8-8cce-df72e1160b38": {
+      "title": "Andhadhun"
+    },
+    "563edbcc-3fe4-3d19-816c-58f8fb173a3c": {
+      "title": "Almost Famous (Music From the Motion Picture)"
+    },
+    "7c14f399-09d2-367f-9433-3d8dd4c8d963": {
+      "title": "The Namesake"
+    },
+    "e7b50c2e-2c96-42d9-9ca5-d95c20b692b6": {
+      "title": "John Wick, Chapter 4: Original Motion Picture Soundtrack"
+    },
+    "1655d696-7347-46e1-a18c-4078a6dd9930": {
+      "title": "American Hustle (Original Motion Picture Soundtrack)"
+    },
+    "d5cb0ea6-680d-4c0f-a5e1-3092e17134ac": {
+      "title": "Creed III: Original Motion Picture Score"
+    },
+    "9d122907-1a2d-44d8-94f2-14b0ca96716f": {
+      "title": "Bullet Train (Original Motion Picture Score)"
+    },
+    "21c26877-783a-41eb-8211-8baa14b2ec7e": {
+      "title": "Deadpool & Wolverine: Original Motion Picture Soundtrack"
+    },
+    "40774e63-4566-4eb5-92bb-676462393227": {
+      "title": "Mission: Impossible - The Final Reckoning: Music From the Motion Picture"
+    },
+    "fcd8862d-8fce-45bf-b83b-2f5c30fe0fa4": {
+      "title": "The Fantastic Four: First Steps: Original Motion Picture Soundtrack"
+    },
+    "8d636319-e0bf-425b-aa12-1c3a13e4488a": {
+      "title": "Dune: Part Two: Original Motion Picture Soundtrack"
+    },
+    "6ef6f0f8-9d24-430f-9704-0862cb566fbd": {
+      "title": "The Hunger Games: The Ballad of Songbirds and Snakes: Original Motion Picture Score"
+    },
+    "59f47b29-50dd-4335-a81b-02297c790208": {
+      "title": "K‐Pop Demon Hunters: Soundtrack From the Netflix Film"
+    },
+    "5f2a4d8a-3511-4656-9c9a-0ad5c604a421": {
+      "title": "Challengers: Original Score"
+    },
+    "62d6ca4c-816f-41b3-9c87-905ca07bd0ab": {
+      "title": "Dhurandhar"
+    },
+    "8bad894a-d2e0-47d8-8cb3-c7195401a269": {
+      "title": "The Odyssey: Original Motion Picture Soundtrack"
+    }
+  }
+}
