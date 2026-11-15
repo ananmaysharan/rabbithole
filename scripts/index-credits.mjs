@@ -1,9 +1,7 @@
-import { readFile, writeFile, rename } from 'node:fs/promises'
+import { directors } from '../credits.js'
+import { watchedFilmIds, writeIndex } from './library.mjs'
 
-const libraryFile = new URL('../data/letterboxd.json', import.meta.url)
-const indexFile = new URL('../data/watched-people.json', import.meta.url)
-const { watched } = JSON.parse(await readFile(libraryFile, 'utf8'))
-const filmIds = [...new Set(watched.map(movie => String(movie.id)))]
+const filmIds = await watchedFilmIds()
 const byFilm = new Map()
 const queue = [...filmIds]
 
@@ -15,8 +13,7 @@ async function readCredits() {
     const response = await fetch(url, { signal: AbortSignal.timeout(15000) })
     if (!response.ok) throw new Error(`TMDB credits for film ${id}: HTTP ${response.status}`)
     const { cast, crew } = await response.json()
-    const directors = crew.filter(({ job }) => job === 'Director' || job === 'Co-Director')
-    byFilm.set(id, new Set([...cast, ...directors].map(person => person.id)))
+    byFilm.set(id, new Set([...cast, ...directors(crew)].map(person => person.id)))
   }
 }
 
@@ -27,7 +24,5 @@ for (const id of filmIds) {
 }
 // Only recurring people can lead to another watched film.
 const recurring = Object.fromEntries(Object.entries(filmsByPerson).filter(([, films]) => films.length > 1))
-const temporary = new URL(indexFile.href + '.' + process.pid)
-await writeFile(temporary, JSON.stringify(recurring) + '\n')
-await rename(temporary, indexFile)
+await writeIndex('watched-people.json', recurring)
 console.log(`Indexed ${filmIds.length} films and ${Object.keys(recurring).length} recurring people.`)

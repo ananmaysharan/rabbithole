@@ -1,6 +1,8 @@
+import { serveAlbumTracks } from './album-tracks.mjs'
 import { defineConfig, loadEnv } from 'vite'
 
 function serveCredits(server) {
+  serveAlbumTracks(server)
   const { TMDB_API_KEY } = loadEnv(server.config.mode, server.config.envDir, 'TMDB_')
   server.middlewares.use('/api', async (request, response, next) => {
     if (!/^\/(cast|credits)(?:\/|$)/.test(request.url)) return next()

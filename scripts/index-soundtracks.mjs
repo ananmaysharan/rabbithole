@@ -1,17 +1,22 @@
-import { readFile, rename, writeFile } from 'node:fs/promises'
+import { apiClient } from './music-http.mjs'
+import { watchedFilmIds, writeIndex } from './library.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const data = new URL('../data/', import.meta.url)
-const { watched } = JSON.parse(await readFile(new URL('letterboxd.json', data), 'utf8'))
-const ids = [...new Set(watched.map(movie => String(movie.id)))]
+const ids = await watchedFilmIds()
 const films = Object.fromEntries(ids.map(id => [id, { wikidataId: null, soundtracks: [] }]))
 const albums = {}
 const imdbRelationship = '85b0a010-3237-47c7-8476-6fcefd4761af'
-const output = new URL('soundtracks.json', data)
+
+const getMusicBrainz = apiClient()
 
 async function getJSON(url, { allowMissing = false } = {}) {
+  if (url.hostname === 'musicbrainz.org') {
+    try { return await getMusicBrainz(url) } catch (error) {
+      if (allowMissing && error.status === 404) return null
+      throw error
+    }
+  }
   for (let attempt = 0; ; attempt++) {
-    if (url.hostname === 'musicbrainz.org') await delay(1100)
     const response = await fetch(url, {
       headers: { 'User-Agent': 'RabbitHoles/0.1 (personal movie library)' },
       signal: AbortSignal.timeout(30000),
@@ -77,22 +82,27 @@ for (let start = 0; start < resources.length; start += 20) {
     for (const relation of item.relations) {
       if (relation['type-id'] !== imdbRelationship) continue
       const group = relation.release_group
-      albums[group.id] = { title: group.title }
       for (const film of filmsByImdbUrl.get(item.resource) ?? []) addMatch(film, group.id, item.resource)
     }
   }
 }
 
-for (const film of Object.values(films)) {
-  for (const { releaseGroupId } of film.soundtracks) {
-    if (albums[releaseGroupId]) continue
-    const group = await getJSON(new URL(`https://musicbrainz.org/ws/2/release-group/${releaseGroupId}?fmt=json`), { allowMissing: true })
-    if (group) albums[releaseGroupId] = { title: group.title }
+const groupIds = new Set(Object.values(films).flatMap(film => film.soundtracks.map(match => match.releaseGroupId)))
+for (const id of groupIds) {
+  const url = new URL('https://musicbrainz.org/ws/2/release-group/' + id)
+  url.search = 'inc=releases+artist-credits&fmt=json'
+  const group = await getJSON(url, { allowMissing: true })
+  if (!group) continue
+  const editions = group.releases.sort((a, b) =>
+    Number(b.status === 'Official') - Number(a.status === 'Official') ||
+    (a.date || '9999').localeCompare(b.date || '9999') || a.id.localeCompare(b.id))
+  const artists = group['artist-credit'].map(a => ({ id: a.artist.id, name: a.name, join: a.joinphrase || '' }))
+  albums[id] = {
+    title: group.title, release: editions[0]?.id || null, artists,
+    artist: artists.map(a => a.name + a.join).join(''),
   }
 }
 
-const temp = new URL(`soundtracks.json.${process.pid}`, data)
-await writeFile(temp, JSON.stringify({ films, albums }, null, 2) + '\n')
-await rename(temp, output)
+await writeIndex('soundtracks.json', { films, albums }, 2)
 const matched = Object.values(films).filter(film => film.soundtracks.some(s => albums[s.releaseGroupId]))
 console.log(`Indexed soundtrack links for ${matched.length}/${ids.length} watched films.`)

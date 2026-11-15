@@ -1,39 +1,30 @@
+import { directors } from './credits.js'
 import { hierarchy, pack } from 'd3-hierarchy'
-import { enterLevel } from './canvas.js'
+import { openPage, showGrid } from './pages.js'
+import { openWikipedia } from './wikipedia.js'
 import library from './data/letterboxd.json'
+import { openMusic, songCount } from './music.js'
 import filmsByPerson from './data/watched-people.json'
 import wikipedia from './data/wikipedia.json'
 import { renderSoundtracks } from './soundtracks.js'
 
-function showMovies({ id, label, heading, movies }, trigger) {
-  let view = document.getElementById(id)
-  if (!view) {
-    view = document.querySelector('#movies-template').content.firstElementChild.cloneNode(true)
-    view.id = id
-    view.setAttribute('aria-label', label)
-    const title = view.querySelector('h2')
-    if (heading) title.textContent = heading
-    else title.remove()
-    document.querySelector('#canvas').append(view)
-  }
-  enterLevel(view, label, trigger)
-  const board = view.querySelector('.movie-board')
-  if (!board.childElementCount) spreadMovies(board, movies)
-}
-
-function renderPeople(list, credits, roleKey, emptyText, movie) {
+function groupPeople(credits, roleKey) {
   const people = new Map()
   for (const credit of credits) {
     if (!people.has(credit.id)) people.set(credit.id, { ...credit, roles: new Set() })
     if (credit[roleKey]) people.get(credit.id).roles.add(credit[roleKey])
   }
-  if (!people.size) {
+  return [...people.values()]
+}
+
+function renderPeople(list, people, emptyText, movie) {
+  if (!people.length) {
     const empty = document.createElement('li')
     empty.textContent = emptyText
     list.replaceChildren(empty)
     return
   }
-  list.replaceChildren(...Array.from(people.values(), person => {
+  list.replaceChildren(...people.map(person => {
     const card = document.createElement('li')
     const filmIds = filmsByPerson[person.id] ?? []
     const others = library.watched.filter(other => other.id !== movie.id && filmIds.includes(String(other.id)))
@@ -43,11 +34,12 @@ function renderPeople(list, credits, roleKey, emptyText, movie) {
       content.type = 'button'
       content.className = 'person-link'
       content.setAttribute('aria-label', `Watched movies with ${person.name}`)
-      content.addEventListener('click', () => showMovies({
+      content.addEventListener('click', () => showGrid({
         id: `person-${person.id}-from-${movie.id}`,
         label: person.name + ' movies',
         heading: person.name,
-        movies: [movie, ...others],
+        items: [movie, ...others],
+        renderCard: movieCard,
       }, content))
       card.append(content)
     }
@@ -73,6 +65,25 @@ function renderPeople(list, credits, roleKey, emptyText, movie) {
   }))
 }
 
+function renderCast(view, cast, movie) {
+  const people = groupPeople(cast, 'character')
+  renderPeople(view.querySelector('.cast-module ul'), people.slice(0, 8), 'No cast listed.', movie)
+  const more = view.querySelector('.cast-more')
+  more.hidden = people.length <= 8
+  more.onclick = () => showGrid({
+    id: 'cast-' + movie.id,
+    label: movie.title + ' cast',
+    heading: 'Cast',
+    items: people,
+    renderList(items) {
+      const list = document.createElement('ul')
+      list.className = 'people-grid'
+      renderPeople(list, items, 'No cast listed.', movie)
+      return list
+    },
+  }, more)
+}
+
 async function loadCredits(movie, view) {
   const status = view.querySelector('[role="status"]')
   status.textContent = 'Loading credits…'
@@ -80,9 +91,8 @@ async function loadCredits(movie, view) {
     const response = await fetch('./api/credits/' + movie.id + '?v=3')
     if (!response.ok) throw new Error()
     const { cast, crew } = await response.json()
-    renderPeople(view.querySelector('.cast-module ul'), cast, 'character', 'No cast listed.', movie)
-    const directors = crew.filter(({ job }) => job === 'Director' || job === 'Co-Director')
-    renderPeople(view.querySelector('.crew-module ul'), directors, 'job', 'No director listed.', movie)
+    renderCast(view, cast, movie)
+    renderPeople(view.querySelector('.crew-module ul'), groupPeople(directors(crew), 'job'), 'No director listed.', movie)
     status.hidden = true
   } catch {
     status.textContent = 'Couldn’t load the credits. '
@@ -93,6 +103,10 @@ async function loadCredits(movie, view) {
   }
 }
 
+function movieCaption(movie) {
+  return movie.year ? movie.title + ' (' + movie.year + ')' : movie.title
+}
+
 function showCredits(movie, card) {
   const id = 'credits-' + movie.id
   let view = document.getElementById(id)
@@ -100,19 +114,20 @@ function showCredits(movie, card) {
     view = document.querySelector('#credits-template').content.firstElementChild.cloneNode(true)
     view.id = id
     const heading = view.querySelector('.movie-heading')
-    heading.querySelector('h2').textContent = movie.title
+    heading.querySelector('h2').textContent = movieCaption(movie)
     if (wikipedia[movie.id]) {
       const article = view.querySelector('.wiki-tile')
-      article.href = wikipedia[movie.id]
+      article.onclick = () => openWikipedia(movie, wikipedia[movie.id], article)
       article.hidden = false
     }
     const image = posterImage(movie.poster)
     if (image) heading.prepend(image)
     renderSoundtracks(view.querySelector('.side-modules'), movie.id)
-    document.querySelector('#canvas').append(view)
+    document.querySelector('#pages').append(view)
     loadCredits(movie, view)
   }
-  enterLevel(view, movie.title + ' credits', card)
+  view.querySelector('.grid-heading').textContent = card.closest('.page').querySelector('.grid-heading').textContent
+  openPage(view, movie.title, card)
 }
 
 function posterImage(url, lazy = false) {
@@ -128,72 +143,38 @@ function posterImage(url, lazy = false) {
 
 function movieCard(movie) {
   const card = document.createElement('button')
-  card.className = 'movie'
+  card.className = 'grid-card movie'
   card.type = 'button'
   card.setAttribute('aria-label', 'Show cast and crew of ' + movie.title)
   const image = posterImage(movie.poster, true)
   if (image) card.append(image)
   const caption = document.createElement('span')
-  caption.textContent = movie.year ? movie.title + ' (' + movie.year + ')' : movie.title
+  caption.textContent = movieCaption(movie)
   card.append(caption)
   card.addEventListener('click', () => showCredits(movie, card))
   return card
 }
 
-// Search outward for an open spot using the full poster and caption footprint.
-function findSpot(placed, width, height, offset) {
-  for (let radius = 0; ; radius += 10) {
-    const samples = Math.max(1, Math.ceil(2 * Math.PI * radius / 18))
-    for (let i = 0; i < samples; i++) {
-      const angle = offset + i * 2 * Math.PI / samples
-      const x = Math.cos(angle) * radius * 1.25
-      const y = Math.sin(angle) * radius
-      const fits = placed.every(other =>
-        Math.abs(x - other.x) >= (width + other.width) / 2 + 26 ||
-        Math.abs(y - other.y) >= (height + other.height) / 2 + 26)
-      if (fits) return { x, y, width, height }
-    }
-  }
-}
-
-function spreadMovies(board, movies) {
-  const cards = movies.map(movieCard)
-  board.append(...cards)
-  const sizes = cards.map(card => ({ width: card.offsetWidth, height: card.offsetHeight }))
-  const placed = []
-  cards.forEach((card, i) => {
-    const { width, height } = sizes[i]
-    const spot = findSpot(placed, width, height, Number(movies[i].id) % 360 * Math.PI / 180)
-    placed.push(spot)
-    card.style.left = spot.x + 'px'
-    card.style.top = spot.y + 'px'
-  })
-}
-
-function packButtons(groups, minArea = 0) {
-  const root = hierarchy({ children: groups }).sum(group =>
-    group.children ? 0 : Math.max(group.count, minArea))
-  const layout = pack().size([100, 100]).padding(0)
-  for (const { data, x, y, r } of layout(root).leaves()) {
-    const { button, label, count } = data
-    button.style.left = x + '%'
-    button.style.top = y + '%'
-    button.style.width = (2 * r) + '%'
-    const number = document.createElement('span')
-    number.textContent = count
-    button.append(number)
-    button.setAttribute('aria-label', label + ', ' + count + (count === 1 ? ' item' : ' items'))
-  }
-}
-
-const counts = { movies: library.watched.length, music: 0, books: 0 }
-const categories = Array.from(document.querySelectorAll('#categories .category'), button => {
-  const key = button.dataset.level
+const counts = { movies: library.watched.length, music: songCount }
+const buttons = [...document.querySelectorAll('#categories .category')]
+const baseArea = Math.max(6, Math.max(...Object.values(counts)) * 0.035)
+const root = hierarchy({ children: buttons.map(button => ({ button, count: counts[button.dataset.page] })) })
+  .sum(group => group.children ? 0 : group.count + baseArea)
+for (const { data, x, y, r } of pack().size([100, 100]).padding(0)(root).leaves()) {
+  const button = data.button
+  button.style.left = x + '%'
+  button.style.top = y + '%'
+  button.style.width = 2 * r + '%'
+  const key = button.dataset.page
   const label = button.textContent
+  const number = document.createElement('small')
+  number.textContent = counts[key]
+  button.append(number)
+  const noun = key === 'music' ? 'song' : 'movie'
+  number.title = counts[key] + ' ' + noun + (counts[key] === 1 ? '' : 's')
+  button.setAttribute('aria-label', label + ', ' + number.title)
   button.addEventListener('click', () => {
-    if (key === 'movies') showMovies({ id: key, label, movies: library.watched }, button)
-    else enterLevel(document.getElementById(key), label, button)
+    if (key === 'movies') showGrid({ id: key, label, heading: label, items: library.watched, renderCard: movieCard }, button)
+    else openMusic(button)
   })
-  return { button, label, count: counts[key] }
-})
-packButtons(categories, 6)
+}

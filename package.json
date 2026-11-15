@@ -1,15 +1,20 @@
 {
-  "name": "marginalia",
-  "version": "0.1.0",
+  "name": "rabbithole",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "index:credits": "node --env-file=.env.local scripts/index-credits.mjs",
+    "index:wikipedia": "node scripts/index-wikipedia.mjs && node scripts/index-feed.mjs",
+    "index:soundtracks": "node --env-file=.env.local scripts/index-soundtracks.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "import:music": "node --env-file=.env.local scripts/import-music.mjs && node scripts/index-music.mjs && node --env-file=.env.local scripts/suggest-music.mjs",
+    "test": "node --test music-library.test.mjs scripts/indexers.test.mjs"
   },
-  "engines": {
-    "node": ">=22"
+  "devDependencies": {
+    "vite": "8.3.8"
   },
   "dependencies": {
-    "d3": "^7.9.0"
+    "d3-hierarchy": "3.1.2"
   }
 }

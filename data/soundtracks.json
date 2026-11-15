@@ -455,91 +455,427 @@
   },
   "albums": {
     "76182837-24ae-4057-8a30-49d5d24fd275": {
-      "title": "Marty Supreme (Original Soundtrack)"
+      "title": "Marty Supreme (Original Soundtrack)",
+      "release": "c2b50671-a851-4168-9f1c-689c3df82946",
+      "artists": [
+        {
+          "id": "d5cd6528-3185-4f1b-a297-807b00b16f83",
+          "name": "Daniel Lopatin",
+          "join": ""
+        }
+      ],
+      "artist": "Daniel Lopatin"
     },
     "785b6077-fffc-3dad-835b-8004566f89f9": {
-      "title": "Contact: Music From the Motion Picture"
+      "title": "Contact: Music From the Motion Picture",
+      "release": "fff306fd-033a-404c-9258-f83fee6b59f9",
+      "artists": [
+        {
+          "id": "f4c53778-e48d-4da4-9ddd-cc007f715d64",
+          "name": "Alan Silvestri",
+          "join": ""
+        }
+      ],
+      "artist": "Alan Silvestri"
     },
     "bcaf4c17-e1c3-4c47-a691-c243a0753ac0": {
-      "title": "F1 The Album"
+      "title": "F1 The Album",
+      "release": "11f0a863-9597-4667-a260-9ea59ed2c626",
+      "artists": [
+        {
+          "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+          "name": "Various Artists",
+          "join": ""
+        }
+      ],
+      "artist": "Various Artists"
     },
     "49193507-8fc7-39fb-87b2-4f0f70b5c4da": {
-      "title": "Dil Chahta Hai"
+      "title": "Dil Chahta Hai",
+      "release": "1b598e3c-9667-4ec1-a401-0a3edee9e871",
+      "artists": [
+        {
+          "id": "d8d3e7de-793e-49fa-8bb8-6bc732d4c8aa",
+          "name": "Shankar-Ehsaan-Loy",
+          "join": ""
+        }
+      ],
+      "artist": "Shankar-Ehsaan-Loy"
     },
     "45368484-77ac-3969-bc8c-0a7a6479412c": {
-      "title": "V for Vendetta"
+      "title": "V for Vendetta",
+      "release": "03fb9206-a2d5-38f7-ab0b-2c92bc67434e",
+      "artists": [
+        {
+          "id": "9af7a998-33f9-4900-9396-9b5e1862298d",
+          "name": "Dario Marianelli",
+          "join": ""
+        }
+      ],
+      "artist": "Dario Marianelli"
     },
     "d4508bee-091c-4369-8972-2bce689fc443": {
-      "title": "Sinners (Original Motion Picture Score)"
+      "title": "Sinners (Original Motion Picture Score)",
+      "release": "629bfb74-ab77-4531-b242-ff989478efb6",
+      "artists": [
+        {
+          "id": "78471616-3cb4-4139-a148-aeac3c7d0f79",
+          "name": "Ludwig Göransson",
+          "join": ""
+        }
+      ],
+      "artist": "Ludwig Göransson"
     },
     "da48070c-89ad-49be-a7ed-6ae4c87cad19": {
-      "title": "Sinners: Original Motion Picture Soundtrack"
+      "title": "Sinners: Original Motion Picture Soundtrack",
+      "release": "3ac0a7fd-edb0-424d-b494-4b63d5df4257",
+      "artists": [
+        {
+          "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+          "name": "Various Artists",
+          "join": ""
+        }
+      ],
+      "artist": "Various Artists"
     },
     "61618612-a433-30c3-81d0-4d7df75d7cee": {
-      "title": "The Dark Knight"
+      "title": "The Dark Knight",
+      "release": "d5e2eab4-a7c3-4b69-a67a-cfe920c5e3c0",
+      "artists": [
+        {
+          "id": "e6de1f3b-6484-491c-88dd-6d619f142abc",
+          "name": "Hans Zimmer",
+          "join": " & "
+        },
+        {
+          "id": "f6580b26-77f7-4a7b-8513-6db0476e8f21",
+          "name": "James Newton Howard",
+          "join": ""
+        }
+      ],
+      "artist": "Hans Zimmer & James Newton Howard"
     },
     "f2fb9668-c182-3171-9ef8-cf3721f35e1f": {
-      "title": "もののけ姫 サウンドトラック"
+      "title": "もののけ姫 サウンドトラック",
+      "release": "2532917a-38a3-4424-8f83-284307607ffe",
+      "artists": [
+        {
+          "id": "44c64a30-1d58-49c5-b314-6e02fba49526",
+          "name": "久石譲",
+          "join": ""
+        }
+      ],
+      "artist": "久石譲"
     },
     "0249a674-a921-3c63-87b9-337d7c841ce0": {
-      "title": "Dhoom 2: Back in Action"
+      "title": "Dhoom 2: Back in Action",
+      "release": "b7d03a98-09ed-425e-99bd-6cc74a15bdbc",
+      "artists": [
+        {
+          "id": "52db98c1-0cc9-4aab-9f2d-ea8d359234f3",
+          "name": "Pritam",
+          "join": ""
+        }
+      ],
+      "artist": "Pritam"
     },
     "83c2f2cd-fc18-3bcc-b54f-693dd20af4e7": {
-      "title": "Om Shanti Om"
+      "title": "Om Shanti Om",
+      "release": "43516f08-f6ea-48fb-aecf-52d2695815dc",
+      "artists": [
+        {
+          "id": "2df4ce6a-87d6-49e5-b140-4e71066f996c",
+          "name": "Vishal & Shekhar",
+          "join": ", "
+        },
+        {
+          "id": "89cf4538-257e-475b-ab6b-95688a51f77e",
+          "name": "Javed Akhtar",
+          "join": ""
+        }
+      ],
+      "artist": "Vishal & Shekhar, Javed Akhtar"
     },
     "4513c7b9-854e-457f-81d6-3dbeb001beb8": {
-      "title": "Interstellar: Original Motion Picture Soundtrack"
+      "title": "Interstellar: Original Motion Picture Soundtrack",
+      "release": "3dd79a9c-ede6-4d05-8735-5bb51a3e505b",
+      "artists": [
+        {
+          "id": "e6de1f3b-6484-491c-88dd-6d619f142abc",
+          "name": "Hans Zimmer",
+          "join": ""
+        }
+      ],
+      "artist": "Hans Zimmer"
     },
     "85da66c0-d661-4fa9-98c3-1d7a5e4ec9c2": {
-      "title": "Music From & Inspired by The Hunger Games: The Ballad of Songbirds & Snakes"
+      "title": "Music From & Inspired by The Hunger Games: The Ballad of Songbirds & Snakes",
+      "release": "2f46a79e-480b-477d-a152-cb516576767a",
+      "artists": [
+        {
+          "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+          "name": "Various Artists",
+          "join": ""
+        }
+      ],
+      "artist": "Various Artists"
     },
     "de26d024-05e7-40f8-8cce-df72e1160b38": {
-      "title": "Andhadhun"
+      "title": "Andhadhun",
+      "release": "3c2d3af3-6508-4630-853f-2eed12234601",
+      "artists": [
+        {
+          "id": "78830f6e-5832-443d-9e93-0e308238406e",
+          "name": "Amit Trivedi",
+          "join": " & "
+        },
+        {
+          "id": "f5f329bd-7fce-4b28-8208-440a96eeee91",
+          "name": "Raftaar",
+          "join": ""
+        }
+      ],
+      "artist": "Amit Trivedi & Raftaar"
     },
     "563edbcc-3fe4-3d19-816c-58f8fb173a3c": {
-      "title": "Almost Famous (Music From the Motion Picture)"
+      "title": "Almost Famous (Music From the Motion Picture)",
+      "release": "60f8844f-0eed-4545-9821-c51628ddaa75",
+      "artists": [
+        {
+          "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+          "name": "Various Artists",
+          "join": ""
+        }
+      ],
+      "artist": "Various Artists"
     },
     "7c14f399-09d2-367f-9433-3d8dd4c8d963": {
-      "title": "The Namesake"
+      "title": "The Namesake",
+      "release": "3559dd64-63e6-4add-aba2-c5b90aaf4adb",
+      "artists": [
+        {
+          "id": "bc3d74c5-9328-4a1b-8014-3ecdb3dababe",
+          "name": "Nitin Sawhney",
+          "join": ""
+        }
+      ],
+      "artist": "Nitin Sawhney"
     },
     "e7b50c2e-2c96-42d9-9ca5-d95c20b692b6": {
-      "title": "John Wick, Chapter 4: Original Motion Picture Soundtrack"
+      "title": "John Wick, Chapter 4: Original Motion Picture Soundtrack",
+      "release": "321d5742-256e-4845-ad95-553d2ca150f2",
+      "artists": [
+        {
+          "id": "03cfec4a-9885-444c-9e74-5fbab5861106",
+          "name": "Tyler Bates",
+          "join": " and "
+        },
+        {
+          "id": "447cc704-bc4c-41d9-9b98-75243d31602c",
+          "name": "Joel J. Richard",
+          "join": ""
+        }
+      ],
+      "artist": "Tyler Bates and Joel J. Richard"
     },
     "1655d696-7347-46e1-a18c-4078a6dd9930": {
-      "title": "American Hustle (Original Motion Picture Soundtrack)"
+      "title": "American Hustle (Original Motion Picture Soundtrack)",
+      "release": "2d9fba3f-dec7-4e89-9790-e1bbc4a20f85",
+      "artists": [
+        {
+          "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+          "name": "Various Artists",
+          "join": ""
+        }
+      ],
+      "artist": "Various Artists"
     },
     "d5cb0ea6-680d-4c0f-a5e1-3092e17134ac": {
-      "title": "Creed III: Original Motion Picture Score"
+      "title": "Creed III: Original Motion Picture Score",
+      "release": "7489c68e-d062-4a75-b548-2b2e9ce1b0da",
+      "artists": [
+        {
+          "id": "3efff57b-a213-43b2-8aae-4a224ed37212",
+          "name": "Joseph Shirley",
+          "join": ""
+        }
+      ],
+      "artist": "Joseph Shirley"
     },
     "9d122907-1a2d-44d8-94f2-14b0ca96716f": {
-      "title": "Bullet Train (Original Motion Picture Score)"
+      "title": "Bullet Train (Original Motion Picture Score)",
+      "release": "84aa67e9-be41-4c92-9647-51349034d95b",
+      "artists": [
+        {
+          "id": "cb0bc7c6-41df-48de-95fb-9b53587a6970",
+          "name": "Dominic Lewis",
+          "join": ""
+        }
+      ],
+      "artist": "Dominic Lewis"
     },
     "21c26877-783a-41eb-8211-8baa14b2ec7e": {
-      "title": "Deadpool & Wolverine: Original Motion Picture Soundtrack"
+      "title": "Deadpool & Wolverine: Original Motion Picture Soundtrack",
+      "release": "3c4dc120-e80d-40a3-ade7-ab1e290938e4",
+      "artists": [
+        {
+          "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+          "name": "Various Artists",
+          "join": ""
+        }
+      ],
+      "artist": "Various Artists"
     },
     "40774e63-4566-4eb5-92bb-676462393227": {
-      "title": "Mission: Impossible - The Final Reckoning: Music From the Motion Picture"
+      "title": "Mission: Impossible - The Final Reckoning: Music From the Motion Picture",
+      "release": "29da2385-104e-45ce-a833-b5aac2e99874",
+      "artists": [
+        {
+          "id": "d1be491d-8f3b-4169-a67f-0e08035307f5",
+          "name": "Max Aruj",
+          "join": " & "
+        },
+        {
+          "id": "a102460e-568f-46f3-a48f-1bf1e6794e08",
+          "name": "Alfie Godfrey",
+          "join": ""
+        }
+      ],
+      "artist": "Max Aruj & Alfie Godfrey"
     },
     "fcd8862d-8fce-45bf-b83b-2f5c30fe0fa4": {
-      "title": "The Fantastic Four: First Steps: Original Motion Picture Soundtrack"
+      "title": "The Fantastic Four: First Steps: Original Motion Picture Soundtrack",
+      "release": "0838e5dd-0021-4fa2-90e2-74f8fbdc4342",
+      "artists": [
+        {
+          "id": "150e14bd-915d-4574-b574-f77dd7ea72ad",
+          "name": "Michael Giacchino",
+          "join": ""
+        }
+      ],
+      "artist": "Michael Giacchino"
     },
     "8d636319-e0bf-425b-aa12-1c3a13e4488a": {
-      "title": "Dune: Part Two: Original Motion Picture Soundtrack"
+      "title": "Dune: Part Two: Original Motion Picture Soundtrack",
+      "release": "50a232ae-45d0-4fde-b20a-e00a5ef88784",
+      "artists": [
+        {
+          "id": "e6de1f3b-6484-491c-88dd-6d619f142abc",
+          "name": "Hans Zimmer",
+          "join": ""
+        }
+      ],
+      "artist": "Hans Zimmer"
     },
     "6ef6f0f8-9d24-430f-9704-0862cb566fbd": {
-      "title": "The Hunger Games: The Ballad of Songbirds and Snakes: Original Motion Picture Score"
+      "title": "The Hunger Games: The Ballad of Songbirds and Snakes: Original Motion Picture Score",
+      "release": "2bc4bd75-2c17-42cb-8c13-00d4817cc870",
+      "artists": [
+        {
+          "id": "f6580b26-77f7-4a7b-8513-6db0476e8f21",
+          "name": "James Newton Howard",
+          "join": ""
+        }
+      ],
+      "artist": "James Newton Howard"
     },
     "59f47b29-50dd-4335-a81b-02297c790208": {
-      "title": "K‐Pop Demon Hunters: Soundtrack From the Netflix Film"
+      "title": "K‐Pop Demon Hunters: Soundtrack From the Netflix Film",
+      "release": "0028fe3b-409f-4236-9bd7-323076076465",
+      "artists": [
+        {
+          "id": "7ba8efd8-9cef-49dd-8399-3e90dac43fa6",
+          "name": "KPop Demon Hunters Cast",
+          "join": ", "
+        },
+        {
+          "id": "dc7fd424-6ba4-45cc-b407-7716c7bb3605",
+          "name": "HUNTR/X",
+          "join": " & "
+        },
+        {
+          "id": "62e4d845-5a9f-462f-a909-8e480dd3c1b8",
+          "name": "Saja Boys",
+          "join": ""
+        }
+      ],
+      "artist": "KPop Demon Hunters Cast, HUNTR/X & Saja Boys"
     },
     "5f2a4d8a-3511-4656-9c9a-0ad5c604a421": {
-      "title": "Challengers: Original Score"
+      "title": "Challengers: Original Score",
+      "release": "d92b6d1b-f8d0-46d7-b5db-abead4a47baa",
+      "artists": [
+        {
+          "id": "bc880664-6751-4998-984d-ebdbff15d229",
+          "name": "Trent Reznor",
+          "join": " & "
+        },
+        {
+          "id": "1fefa8b3-806b-4ab9-a066-66574b22aa16",
+          "name": "Atticus Ross",
+          "join": ""
+        }
+      ],
+      "artist": "Trent Reznor & Atticus Ross"
     },
     "62d6ca4c-816f-41b3-9c87-905ca07bd0ab": {
-      "title": "Dhurandhar"
+      "title": "Dhurandhar",
+      "release": "1589f89f-4748-4008-a10a-516dbbef9f8e",
+      "artists": [
+        {
+          "id": "26da2fd6-329a-4b0a-b5c2-35e73eaa36fc",
+          "name": "Shashwat Sachdev",
+          "join": ", "
+        },
+        {
+          "id": "91f7f0b6-c27f-4f7f-a865-1e9febc40436",
+          "name": "Charanjit Ahuja",
+          "join": ", "
+        },
+        {
+          "id": "4f5c25c1-dc2f-414c-910a-3155f8cf3a65",
+          "name": "Hanumankind",
+          "join": ", "
+        },
+        {
+          "id": "443cc907-c40e-467d-9dcc-dfcc69222101",
+          "name": "Jasmine Sandlas",
+          "join": ", "
+        },
+        {
+          "id": "208262f6-70d8-4746-b388-b446098fcd29",
+          "name": "Babu Singh Maan",
+          "join": ", "
+        },
+        {
+          "id": "5541bab0-d01e-4fe6-95b5-e64cf7c65a78",
+          "name": "Irshad Kamil",
+          "join": ", "
+        },
+        {
+          "id": "0a14e86f-9305-4de7-8b6d-2f8998dc2cdc",
+          "name": "Reble",
+          "join": " & "
+        },
+        {
+          "id": "3aad92c6-1b7a-4e8f-bde4-b3b102d1c63f",
+          "name": "Raj Ranjodh",
+          "join": ""
+        }
+      ],
+      "artist": "Shashwat Sachdev, Charanjit Ahuja, Hanumankind, Jasmine Sandlas, Babu Singh Maan, Irshad Kamil, Reble & Raj Ranjodh"
     },
     "8bad894a-d2e0-47d8-8cb3-c7195401a269": {
-      "title": "The Odyssey: Original Motion Picture Soundtrack"
+      "title": "The Odyssey: Original Motion Picture Soundtrack",
+      "release": "4ae20d98-0750-4de8-9d61-f10988a8b97f",
+      "artists": [
+        {
+          "id": "78471616-3cb4-4139-a148-aeac3c7d0f79",
+          "name": "Ludwig Göransson",
+          "join": ""
+        }
+      ],
+      "artist": "Ludwig Göransson"
     }
   }
 }

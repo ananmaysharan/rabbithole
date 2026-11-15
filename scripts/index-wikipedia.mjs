@@ -1,8 +1,6 @@
-import { readFile, writeFile, rename } from 'node:fs/promises'
+import { watchedFilmIds, writeIndex } from './library.mjs'
 
-const data = new URL('../data/', import.meta.url)
-const { watched } = JSON.parse(await readFile(new URL('letterboxd.json', data), 'utf8'))
-const ids = [...new Set(watched.map(movie => String(movie.id)))]
+const ids = await watchedFilmIds()
 const articles = {}
 for (let start = 0; start < ids.length; start += 100) {
   const values = ids.slice(start, start + 100).map(id => JSON.stringify(id)).join(' ')
@@ -29,7 +27,5 @@ for (let start = 0; start < ids.length; start += 100) {
     if (urls.size === 1 && article.startsWith('https://en.wikipedia.org/wiki/')) articles[id] = article
   }
 }
-const temp = new URL(`wikipedia.json.${process.pid}`, data)
-await writeFile(temp, JSON.stringify(articles, null, 2) + '\n')
-await rename(temp, new URL('wikipedia.json', data))
+await writeIndex('wikipedia.json', articles, 2)
 console.log(`Matched ${Object.keys(articles).length} of ${ids.length} watched movies.`)

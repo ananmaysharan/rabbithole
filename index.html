@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>rabbithole</title>
+    <style>
+      html { scrollbar-gutter: stable; }
+      body { margin: 0; font-family: sans-serif; }
+      .page-header, .page {
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: clamp(16px, 3vw, 40px);
+      }
+      .page-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        grid-template-rows: 48px;
+        align-items: center;
+        min-height: 48px;
+        background: white;
+      }
+      #view-tabs { grid-column: 2; grid-row: 1; }
+      body:has(#map-panel[hidden]) :is(#back, #page-previews) { display: none; }
+      #back { grid-column: 1; grid-row: 1; justify-self: start; }
+      nav { display: flex; gap: 8px; }
+      #pages { overflow-x: clip; }
+      #page-previews {
+        grid-column: 1 / -1;
+        min-width: 0;
+        flex-direction: column;
+        gap: 0;
+        max-height: 24dvh;
+        overflow-y: auto;
+        margin-inline: calc(-1 * clamp(16px, 3vw, 40px));
+        padding: 1px 0 3px;
+      }
+      .page-preview {
+        position: relative;
+        flex: none;
+        --strip-height: clamp(38px, 7dvh, 60px);
+        height: calc(var(--strip-height) + var(--expand, 0px));
+        box-sizing: border-box;
+        transition: height 150ms cubic-bezier(.25,.8,.25,1);
+        background: white;
+        border-bottom: 1px solid #aaa;
+      }
+      .page-preview:first-child { border-top: 1px solid #aaa; }
+      .page-preview:not(:last-child) { --strip-height: 24px; }
+      @starting-style {
+        #page-previews .page-preview { height: 0; }
+      }
+      @media (hover: hover) {
+        .page-preview:hover { --expand: 16px; }
+      }
+      .page-preview:has(button:focus-visible) { --expand: 16px; }
+      @media (prefers-reduced-motion: reduce) {
+        .page-preview { transition: none; }
+      }
+      .page-preview > svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: white;
+        transform-origin: top left;
+        pointer-events: none;
+      }
+      .page-preview button {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+      .page-preview button:focus-visible { outline: 1px solid currentColor; outline-offset: -2px; }
+      #map-panel, #feed-panel { scroll-margin-top: 48px; }
+      #feed-panel {
+        height: calc(100dvh - 48px);
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        overflow-anchor: none;
+        scroll-snap-type: y mandatory;
+      }
+      .feed-slide {
+        box-sizing: border-box;
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 12px 16px;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+      .feed-card {
+        box-sizing: border-box;
+        width: min(100%, 33rem);
+        border: 1px solid;
+        padding: clamp(16px, 4vw, 32px);
+        overflow-wrap: anywhere;
+      }
+      .feed-card header { display: flex; align-items: center; gap: 14px; }
+      .feed-card img { width: 64px; height: 96px; object-fit: cover; }
+      .feed-card h2 { margin: 0; font-size: 1rem; }
+      .feed-card header p { margin: 4px 0 0; color: #555; }
+      .feed-passage { margin: 1.2em 0; font-size: clamp(1.05rem, 2.2vw, 1.35rem); line-height: 1.5; }
+      .feed-card .wiki-source { margin: 0; }
+      .page { padding-block: 12px 20vh; }
+      .grid-heading { margin: 0 0 20px; font: inherit; }
+      .music-tabs { margin-bottom: 16px; }
+      .music-tabs [aria-current] { color: inherit; font-weight: bold; }
+      #media {
+        min-height: max(0px, calc(88dvh - 96px));
+        display: grid;
+        place-items: center;
+        padding-block: 0;
+      }
+      #categories {
+        position: relative;
+        width: min(400px, 84vw, 64dvh);
+        aspect-ratio: 1;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+      }
+      .category {
+        box-sizing: border-box;
+        position: absolute;
+        transform: translate(-50%, -50%);
+        aspect-ratio: 1;
+        display: grid;
+        place-content: center;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid currentColor;
+        background: white;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      .category small { color: #555; }
+      [hidden] { display: none !important; }
+      input[type="text"] {
+        position: fixed;
+        z-index: 1;
+        top: 83.333dvh;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+      .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+        align-items: start;
+        gap: 24px 16px;
+      }
+      .grid-card {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        border: 0;
+        padding: 0;
+        background: white;
+        color: inherit;
+        font: inherit;
+        text-align: center;
+        user-select: none;
+      }
+      button.grid-card { cursor: pointer; }
+      .song { position: relative; }
+      .music-title, .artist-link { color: inherit; font: inherit; }
+      button.music-title, .artist-link { border: 0; background: none; padding: 0; text-align: inherit; cursor: pointer; }
+      button.music-title::after { content: ''; position: absolute; inset: 0; }
+      .artist-link { position: relative; text-decoration: underline; }
+      button.music-title:hover, button.music-title:focus-visible { text-decoration: underline; }
+      .song-cover { aspect-ratio: 1; margin-bottom: 8px; background: #f4f4f4; }
+      .song-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .song small { display: block; margin-top: 2px; color: #555; }
+      .song-list, .play-history {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+        gap: 12px 20px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .song-list li { padding: 5px 0; }
+      .song-list .song {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        width: 100%;
+        column-gap: 12px;
+        text-align: left;
+      }
+      .song-list .song-cover { grid-row: 1 / span 2; margin: 0; align-self: center; }
+      .song-list .music-title { align-self: end; }
+      .album-tracks [aria-disabled="true"] .song { color: #777; }
+      .album-tracks [aria-disabled="true"] small { color: inherit; }
+      .album-tracks [aria-disabled="true"] img { filter: grayscale(1); opacity: .45; }
+      .movie:hover span { text-decoration: underline; }
+      .movie img, .movie-heading img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        margin: 0 auto 8px;
+        pointer-events: none;
+      }
+      .credits { container-type: inline-size; }
+      .movie-modules {
+        grid-column: 2 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(144px, 184px);
+        align-items: start;
+        gap: 16px;
+        overflow-wrap: anywhere;
+      }
+      .movie-heading { text-align: center; }
+      .movie-heading h2 { margin: 0; font: inherit; }
+      .side-modules { display: grid; gap: 16px; }
+      .source-tile {
+        box-sizing: border-box;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: inherit;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .credits-module { min-width: 0; border: 1px solid; padding: 12px; }
+      .credits-module h3 { margin: 0 0 12px; font-size: 1rem; }
+      .people-grid {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 80px), 1fr));
+        gap: 16px 12px;
+      }
+      .people-grid li { text-align: center; max-width: 152px; justify-self: center; width: 100%; }
+      .people-grid small { display: block; margin-top: 2px; color: #555; }
+      button.source-tile { background: white; font-family: inherit; font-size: inherit; cursor: pointer; }
+      .wiki-reader { max-width: 70ch; line-height: 1.55; overflow-wrap: anywhere; overflow-x: auto; }
+      .wiki-reader table { border-collapse: collapse; }
+      .wiki-reader td, .wiki-reader th { padding: 4px 8px; border: 1px solid #ccc; }
+      .wiki-source { margin-block: 20px; font-size: .85rem; }
+      .page.wiki-open { padding-bottom: 12px; }
+      .wiki-workspace {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        height: max(12rem, calc(100dvh - 165px));
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+      }
+      .wiki-origin { flex: 0 0 min(52%, 65ch); min-width: 0; overflow: auto; }
+      .wiki-pane {
+        flex: 0 0 min(44%, 48ch);
+        min-width: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid;
+      }
+      .wiki-pane header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #ccc; }
+      .wiki-pane header h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+      .wiki-pane .wiki-reader { padding-inline: 12px; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+      .feed-slide.wiki-open { display: block; }
+      .feed-slide .wiki-workspace { height: calc(100dvh - 72px); }
+      .feed-slide .wiki-origin { display: grid; align-content: center; justify-items: center; }
+      @media (max-width: 700px) {
+        .wiki-origin, .wiki-pane { flex-basis: 88%; }
+      }
+      .cast-more { margin-top: 12px; }
+      .person-link { width: 100%; padding: 0; font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+      .person-link .person-name { text-decoration: underline; }
+      .portrait {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 2 / 3;
+        width: min(100%, 72px);
+        margin: 0 auto 6px;
+        background: #f2f2f2;
+        color: #666;
+      }
+      .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+      @container (max-width: 600px) {
+        .movie-modules { grid-column: 1 / -1; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+        .side-modules { gap: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page-header">
+      <nav id="view-tabs" aria-label="Views">
+        <a href="#feed-panel" id="feed-tab">Feed</a>
+        <a href="#map-panel" id="map-tab" aria-current="page">Map</a>
+      </nav>
+      <button type="button" id="back" aria-label="Back" hidden>←</button>
+      <nav id="page-previews" aria-label="Previous pages" hidden></nav>
+    </header>
+    <main>
+      <section id="feed-panel" aria-labelledby="feed-tab" tabindex="0" hidden></section>
+      <section id="map-panel" aria-labelledby="map-tab">
+        <div id="pages">
+          <section id="media" class="page" aria-label="Media categories" tabindex="-1">
+            <div id="categories">
+              <button type="button" class="category" data-page="movies">Movies</button>
+              <button type="button" class="category" data-page="music">Music</button>
+            </div>
+          </section>
+        </div>
+        <input type="text" aria-label="Topic to explore">
+      </section>
+    </main>
+    <template id="credits-template">
+      <section class="page credits" hidden>
+        <p class="grid-heading"></p>
+        <div class="media-grid">
+          <div class="movie-heading"><h2 tabindex="-1"></h2><p role="status"></p></div>
+          <div class="movie-modules">
+            <section class="credits-module cast-module" aria-label="Cast">
+              <h3>Cast</h3>
+              <ul class="people-grid"></ul>
+              <button type="button" class="cast-more" hidden>See more</button>
+            </section>
+            <div class="side-modules">
+              <section class="credits-module crew-module" aria-label="Director"><h3>Director</h3><ul class="people-grid"></ul></section>
+              <button type="button" class="credits-module source-tile wiki-tile" hidden>Wikipedia</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+    <template id="music-tabs-template">
+      <nav class="music-tabs" aria-label="Music library">
+        <a href="#music-albums" aria-current="page">Albums</a>
+        <a href="#music-songs">Songs</a>
+      </nav>
+    </template>
+    <template id="grid-template">
+      <section class="page" tabindex="-1" hidden>
+        <h2 class="grid-heading" tabindex="-1"></h2>
+        <div class="media-grid"></div>
+      </section>
+    </template>
+    <script type="module" src="./tabs.js"></script>
+    <script type="module" src="./movies.js"></script>
+  </body>
+</html>
