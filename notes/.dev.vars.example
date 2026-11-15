@@ -1,0 +1,3 @@
+APP_PASSWORD=choose-a-private-development-password
+CAPTURE_TOKEN=choose-a-private-development-capture-key
+SESSION_SECRET=choose-a-long-random-session-secret

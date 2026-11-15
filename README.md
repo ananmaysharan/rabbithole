@@ -22,4 +22,20 @@ Letterboxd data and the existing film indexes are versioned in this private repo
 
 ## Repository history
 
-This repository was previously named Marginalia. It now contains only Rabbithole; the old Are.na app was removed from the current tree. Older commits remain in Git history. The separate Parts of Speech copy and Intent workspace were consolidated into this app. Useful indexing helpers from Intent were retained alongside the newer music and browsing features.
+This repository was previously named Marginalia. It now contains Rabbithole and the separate Notes app; the old Are.na app was removed from the current tree. Older commits remain in Git history. The separate Parts of Speech copy and Intent workspace were consolidated into this app. Useful indexing helpers from Intent were retained alongside the newer music and browsing features.
+
+## Notes
+
+The standalone Notes app lives in [`notes/`](notes/README.md). It is kept in its own folder for future integration; its interface, dependencies, Cloudflare Worker and database remain separate from the film/music app.
+
+Run its commands from `notes/`:
+
+```sh
+cd notes
+npm ci
+npm run build
+npm test
+npm run dev
+```
+
+Local settings, database backups, private preconfigured Shortcuts, and Cloudflare development state stay ignored by Git. The existing live Notes app and iPhone Shortcut continue using their existing address and credentials. See the Notes README for development and deployment details.

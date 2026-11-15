@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.data/
+.env
+.env.*
+!.env.example
+*.log
+outputs/
+
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

@@ -1,0 +1,28 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "notes",
+	"account_id": "7270e629b58b3a932a5d535ef747b3b2",
+	"main": "worker/index.mjs",
+	"compatibility_date": "2026-10-23",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"workers_dev": true,
+	"preview_urls": false,
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "notes",
+			"database_id": "37240a3a-61d2-4a70-a8fc-2514ad77fb55"
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}
