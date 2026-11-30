@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { apiClient, saveJson } from './music-http.mjs'
 import { loadTracks } from '../album-tracks.mjs'
-import { descriptionKey } from '../music-library.js'
+import { descriptionKey, recordingIdsByTitle } from '../music-library.js'
 
 const folder = new URL('../data/', import.meta.url)
 const file = new URL('music-suggestions.json', folder)
@@ -77,13 +77,6 @@ function saveSuggestions() {
 }
 for (const play of plays) {
   if (recordings[play.trackId] || known.get(descriptionKey(play))?.suggestion || !releases[play.releaseId] || albumTitles[play.releaseId]) continue
-  const titles = new Map()
-  for (const track of await loadTracks(play.releaseId)) {
-    if (!track.title || !track.mbid) continue
-    const name = track.title.trim().normalize('NFC').toLowerCase()
-    if (!titles.has(name)) titles.set(name, new Set())
-    titles.get(name).add(track.mbid)
-  }
-  albumTitles[play.releaseId] = [...titles].filter(([, ids]) => ids.size === 1).map(([title]) => title)
+  albumTitles[play.releaseId] = Object.keys(recordingIdsByTitle(await loadTracks(play.releaseId)))
   await saveSuggestions()
 }

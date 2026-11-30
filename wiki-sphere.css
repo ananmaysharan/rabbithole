@@ -1,0 +1,40 @@
+.section-pack { position: relative; display: block; border-radius: 50%; aspect-ratio: 1; }
+.detail-scene:not(.spatial-detail) .wiki-container { width: min(100%, calc(var(--orb-size) * 1.8)); }
+.wiki-container .section-pack { position: absolute; inset: 0; pointer-events: none; }
+.wiki-shell-link { position: absolute; inset: 0; border: 0; border-radius: 50%; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.wiki-container .section-pearl { pointer-events: auto; clip-path: circle(50%); }
+.wiki-globe {
+  width: min(100%, 75dvh, 720px); isolation: isolate;
+  box-shadow: inset 0 0 0 1px #67747944, inset 0 -5px 12px #89929238, inset 2px 4px 10px #fff,
+    0 14px 22px -18px #5c656960;
+  background: radial-gradient(ellipse at 46% 32%, #ffffff55, #ffffff05 64%, #bbc3c52b 84%, #fff9);
+}
+.section-pearl {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center;
+  box-sizing: border-box; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; container-type: inline-size;
+  background: radial-gradient(circle at 38% 28%, #fff, #edf0ef 55%, #bfc6c8 85%, #fff);
+  background-size: 100% 100%; color: #535353; font: inherit; text-align: center;
+}
+.section-inscription { max-width: 78%; overflow-wrap: anywhere; text-wrap: balance; font-weight: 500; line-height: 1.03; }
+button.section-pearl { cursor: pointer; }
+button.section-pearl:focus-visible { outline: 2px solid #53676c; outline-offset: 1px; }
+@media (hover: hover) { button.section-pearl:hover { box-shadow: inset 0 0 0 1px #67747780; } }
+
+.section-pack > canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.section-pack.wiki-rendered { background: none; box-shadow: none; }
+.wiki-rendered > canvas { display: block; }
+.wiki-rendered .section-pearl { background: none; box-shadow: none; clip-path: circle(50%); }
+.wiki-rendered [data-occluded] .section-inscription { visibility: hidden; }
+.section-pack .section-inscription { max-width: 88%; font-size: clamp(6px, var(--label-size), 14px); line-height: 1.04; }
+.wiki-rendered button.section-pearl:focus-visible { outline-offset: -3px; }
+.wiki-globe.wiki-rendered { cursor: grab; touch-action: none; user-select: none; }
+.wiki-globe.wiki-rendered:active { cursor: grabbing; }
+.section-inscription { font-size: min(14cqi, 1rem); }
+
+.section-pearl, .wiki-shell-link { color: #535353; }
+
+.wiki-bubbles .bubble-label { font-weight: 500; color: #535353; }
+.wiki-reader, .wiki-reader a { color: #535353; }
+@media (forced-colors: none) {
+  .wiki-rendered .section-inscription { opacity: 0; }
+}

@@ -1,8 +1,12 @@
+import { coverThumbnails } from './scripts/cover-thumbnails.mjs'
+import { serveReadingArticles } from './reading-article.mjs'
 import { serveAlbumTracks } from './album-tracks.mjs'
+import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
 function serveCredits(server) {
   serveAlbumTracks(server)
+  serveReadingArticles(server)
   const { TMDB_API_KEY } = loadEnv(server.config.mode, server.config.envDir, 'TMDB_')
   server.middlewares.use('/api', async (request, response, next) => {
     if (!/^\/(cast|credits)(?:\/|$)/.test(request.url)) return next()
@@ -32,7 +36,7 @@ function serveCredits(server) {
 }
 
 export default defineConfig({
-  plugins: [{
+  plugins: [react(), coverThumbnails(), {
     name: 'tmdb-credits',
     configureServer: serveCredits,
     configurePreviewServer: serveCredits,

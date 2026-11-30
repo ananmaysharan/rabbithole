@@ -1,6 +1,42 @@
 {
   "watched": [
     {
+      "id": "1585239",
+      "title": "Club Kid",
+      "year": "2026",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/1/4/5/6/2/4/2/1456242-club-kid-0-600-0-900-crop.jpg?v=b2d52aad9d",
+      "url": "https://boxd.it/Z6lK",
+      "rating": 4.0,
+      "diary": [
+        {
+          "url": "https://letterboxd.com/ananmaysharan/film/club-kid/",
+          "logged": "2026-11-27",
+          "watched": "2026-11-26",
+          "rewatch": false,
+          "rating": 4.0
+        }
+      ]
+    },
+    {
+      "id": "1799909",
+      "title": "Dream Girl",
+      "year": "2026",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/1/6/5/5/1/2/3/1655123-dream-girl-2026-4-0-600-0-900-crop.jpg?v=c49f143100",
+      "url": "https://boxd.it/17rJk",
+      "rating": 5.0,
+      "liked": true,
+      "diary": [
+        {
+          "url": "https://letterboxd.com/ananmaysharan/film/dream-girl-2026-4/",
+          "logged": "2026-11-18",
+          "watched": "2026-11-17",
+          "rewatch": false,
+          "review": "watch this movie !!!!!",
+          "rating": 5.0
+        }
+      ]
+    },
+    {
       "id": "1765072",
       "title": "You Can See Everything",
       "year": "2026",

@@ -13,3 +13,6 @@ data/*
 !data/wikipedia.json
 !data/watched-people.json
 !data/soundtracks.json
+
+!data/movies-grid.webp
+!data/reading/

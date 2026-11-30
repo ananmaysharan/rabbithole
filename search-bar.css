@@ -1,0 +1,116 @@
+/* Circle-to-bar motion from Wireframe's drawing toolbar, adapted from
+   benjitaylor/drawesome. See LICENSE-drawesome.txt. */
+.search-bar {
+  --dock-height: 4rem;
+  --dock-scale: .875;
+  --dock-disc-size: 3.5rem;
+  --dock-ease: cubic-bezier(.22, .9, .16, 1);
+  --dock-smooth: cubic-bezier(.19, 1, .22, 1);
+  position: fixed;
+  z-index: 5;
+  inset-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  bottom: max(24px, calc(var(--keyboard-inset, 0px) + 12px), calc(env(safe-area-inset-bottom) + 12px));
+  height: var(--dock-height);
+  container-type: inline-size;
+  pointer-events: none;
+  font: 350 17px/1.4 "Segoe UI", "Helvetica Neue", sans-serif;
+}
+.search-anchor {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+.search-tray {
+  position: relative;
+  width: min(100cqw, 25rem);
+  height: var(--dock-height);
+  border-radius: calc(var(--dock-height) / 2);
+  background: linear-gradient(175deg, #fffffff2, #f7f7f7e8 55%, #e5e5e5ee);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px #0002, inset 0 2px 2px white, 0 3px 7px -3px #0004;
+  overflow: hidden;
+  pointer-events: auto;
+  transform-origin: center;
+  translate: 0 0;
+  scale: 1;
+  transition: width 520ms var(--dock-ease), height 520ms var(--dock-ease), border-radius 440ms var(--dock-ease), translate 540ms var(--dock-ease), scale 540ms var(--dock-ease), transform 540ms var(--dock-ease), transform-origin 540ms var(--dock-ease);
+}
+.search-content {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .125rem;
+  width: min(100cqw, 25rem);
+  height: var(--dock-height);
+  box-sizing: border-box;
+  padding: 0 1.25rem;
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+  transition: opacity 260ms var(--dock-smooth), filter 340ms var(--dock-smooth), transform 520ms var(--dock-ease);
+  transition-delay: 60ms, 60ms, 0ms;
+}
+.search-selected {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #55555a;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity 200ms ease-out, filter 200ms ease-out;
+}
+.search-selected > svg { grid-area: 1 / 1; width: calc(1.5rem / var(--dock-scale)); height: calc(1.5rem / var(--dock-scale)); }
+.search-bar[data-collapsed="true"] .search-tray {
+  width: var(--dock-height);
+  scale: var(--dock-scale);
+  /* Compensate for center-origin scaling so the bottom inset stays fixed. */
+  translate: calc(50cqw - var(--dock-disc-size) / 2) calc((var(--dock-height) - var(--dock-disc-size)) / 2);
+}
+.search-bar[data-collapsed="true"] .search-content {
+  opacity: 0; filter: blur(9px); transform: scale(.94); pointer-events: none;
+  transition: opacity 300ms ease-out, filter 260ms ease-out, transform 300ms ease-out;
+}
+.search-bar[data-collapsed="true"] .search-selected { opacity: 1; filter: blur(0); transition: opacity 140ms ease-in, filter 320ms var(--dock-smooth); }
+.search-expand { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer; }
+.search-expand:focus-visible { outline: 2px solid #8a8a8e; outline-offset: -5px; }
+.search-content input {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  padding: 0;
+  background: transparent;
+  color: #575d60;
+  text-align: center;
+  font: inherit;
+}
+.search-content input::-webkit-search-decoration,
+.search-content input::-webkit-search-cancel-button { appearance: none; }
+.search-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #6e7275;
+}
+.search-hint svg { width: 18px; height: 18px; }
+.search-tray:has(input:focus-visible) { outline: 2px solid #888; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .search-bar .search-tray, .search-bar .search-content, .search-bar .search-selected {
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .search-tray { background: Canvas; outline: 1px solid ButtonText; }
+}

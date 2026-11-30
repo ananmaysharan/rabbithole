@@ -7,14 +7,24 @@
     "index:wikipedia": "node scripts/index-wikipedia.mjs && node scripts/index-feed.mjs",
     "index:soundtracks": "node --env-file=.env.local scripts/index-soundtracks.mjs",
     "dev": "vite",
+    "import:books": "node --env-file=.env.local scripts/import-books.mjs && node scripts/index-reflections.mjs books",
     "build": "vite build",
-    "import:music": "node --env-file=.env.local scripts/import-music.mjs && node scripts/index-music.mjs && node --env-file=.env.local scripts/suggest-music.mjs",
-    "test": "node --test music-library.test.mjs scripts/indexers.test.mjs"
+    "import:music": "node --env-file=.env.local scripts/import-music.mjs && node scripts/index-music.mjs && node --env-file=.env.local scripts/suggest-music.mjs && node scripts/index-album-listens.mjs && node scripts/index-artist-portraits.mjs && node scripts/index-reflections.mjs music",
+    "test": "node --test music-library.test.mjs scripts/indexers.test.mjs",
+    "index:reflections": "node scripts/index-reflections.mjs movies music books",
+    "index:reading": "node --env-file-if-exists=.env.local scripts/index-reading.mjs"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "sharp": "^0.35.5",
     "vite": "8.3.8"
   },
   "dependencies": {
-    "d3-hierarchy": "3.1.2"
+    "@mozilla/readability": "^0.6.0",
+    "d3-hierarchy": "3.1.2",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.187.0"
   }
 }

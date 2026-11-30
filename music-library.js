@@ -2,6 +2,17 @@ export function descriptionKey(play) {
   return JSON.stringify([play.artist, play.title, play.album].map(text => text.trim().normalize('NFC').toLowerCase()))
 }
 
+export function recordingIdsByTitle(tracks) {
+  const titles = new Map()
+  for (const track of tracks) {
+    const title = track.title?.trim().normalize('NFC').toLowerCase()
+    if (!title) continue
+    const previous = titles.get(title)
+    titles.set(title, !titles.has(title) || previous === track.mbid ? track.mbid : null)
+  }
+  return Object.fromEntries([...titles].filter(([, id]) => id))
+}
+
 export function buildLibrary(plays, catalog, suggestions, albumTitles = {}) {
   const songs = new Map()
   const albums = new Map()
@@ -23,7 +34,12 @@ export function buildLibrary(plays, catalog, suggestions, albumTitles = {}) {
       observed.times.push(play.time)
       observed.cover ||= play.cover
     } else {
-      bySource.set(source, { ...play, source, times: [play.time], hasSuggestion: Boolean(suggestions.get(description))
+      const suggestion = suggestions.get(description)
+      bySource.set(source, { ...play, source, times: [play.time],
+        suggestedRecordingId: suggestion?.recordingMbid,
+        suggestedGroupId: !catalog.releases[play.releaseId] && suggestion?.releaseMbid
+          ? catalog.releases[suggestion.releaseMbid]?.id : undefined,
+        hasSuggestion: Boolean(suggestion)
         || Boolean(albumTitles[play.releaseId]?.includes(play.title.trim().normalize('NFC').toLowerCase())) })
     }
   }
@@ -64,15 +80,22 @@ export function buildLibrary(plays, catalog, suggestions, albumTitles = {}) {
 }
 
 // Plays from different editions of the same album can complete its tracklist.
-export function albumListens(library) {
+export function albumListens(library, editions = {}) {
   const byAlbum = new Map()
   for (const song of library.songs.values()) {
-    if (!song.id) continue
     for (const entry of song.entries) {
-      if (!entry.groupId) continue
-      if (!byAlbum.has(entry.groupId)) byAlbum.set(entry.groupId, new Map())
-      const counts = byAlbum.get(entry.groupId)
-      counts.set(song.id, (counts.get(song.id) || 0) + entry.times.length)
+      const groupId = entry.groupId || entry.suggestedGroupId
+      if (!library.albums.has(groupId)) continue
+      let id = song.id || entry.suggestedRecordingId
+      if (!id && entry.hasSuggestion) {
+        const titles = editions[entry.releaseId]?.recordingIdsByTitle
+        const title = entry.title.trim().normalize('NFC').toLowerCase()
+        if (titles && Object.hasOwn(titles, title)) id = titles[title]
+      }
+      if (!id) continue
+      if (!byAlbum.has(groupId)) byAlbum.set(groupId, new Map())
+      const counts = byAlbum.get(groupId)
+      counts.set(id, (counts.get(id) || 0) + entry.times.length)
     }
   }
   return byAlbum
@@ -90,7 +113,7 @@ export function heardFullEdition(trackIds, plays) {
 }
 
 export function fullAlbumCount(library, editions) {
-  const listens = albumListens(library)
+  const listens = albumListens(library, editions)
   let count = 0
   for (const album of library.albums.values()) {
     if ([...album.editions.keys()].some(id => heardFullEdition(editions[id]?.recordings, listens.get(album.id)))) count++

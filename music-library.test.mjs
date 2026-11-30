@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildLibrary, descriptionKey, fullAlbumCount } from './music-library.js'
+import { buildLibrary, descriptionKey, fullAlbumCount, recordingIdsByTitle } from './music-library.js'
 
 test('recording IDs merge plays across editions and keep identically titled recordings apart', () => {
   const record = { id: 'recording', title: 'Song', artist: 'Artist' }
@@ -60,4 +60,28 @@ test('complete albums require every recording on one edition and count the group
   assert.equal(count(heard, { a: editions.a, b: editions.a }), 1)
   assert.equal(count(heard, { a: { recordings: ['hit', 'hit'] } }), 0)
   assert.equal(count(heard, { a: { length: 2 }, b: { recordings: [] } }), 0)
+})
+
+test('full albums can combine verified plays and both kinds of suggestions', () => {
+  const group = { id: 'group', type: 'EP', title: 'The EP', artist: 'Artist' }
+  const catalog = { releases: { edition: group }, recordings: { first: { id: 'r1', title: 'First', artist: 'Artist' } } }
+  const play = { artist: 'Artist', album: 'The EP', time: 1, releaseId: 'edition' }
+  const first = { ...play, title: 'First', trackId: 'first' }
+  const second = { ...play, title: 'Second', releaseId: null }
+  const third = { ...play, title: 'Third' }
+  const suggestions = new Map([
+    [descriptionKey(first), { recordingMbid: 'wrong' }],
+    [descriptionKey(second), { recordingMbid: 'r2', releaseMbid: 'edition' }],
+  ])
+  const library = buildLibrary([first, second, third], catalog, suggestions, { edition: ['third'] })
+  const tracks = [{ title: 'Third', mbid: 'r3' }]
+  const count = rows => fullAlbumCount(library, { edition: {
+    recordings: ['r1', 'r2', 'r3'], recordingIdsByTitle: recordingIdsByTitle(rows),
+  } })
+  assert.equal(count(tracks), 1)
+  assert.equal(count([...tracks, { title: 'THIRD', mbid: 'alternative' }]), 0)
+  suggestions.get(descriptionKey(second)).releaseMbid = 'unrelated'
+  assert.equal(fullAlbumCount(buildLibrary([first, second], catalog, suggestions), {
+    edition: { recordings: ['r1', 'r2'] },
+  }), 0)
 })

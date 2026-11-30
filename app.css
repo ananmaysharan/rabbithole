@@ -1,0 +1,387 @@
+html {
+  --gallery-background: #fafafa;
+  scrollbar-gutter: stable;
+  --nav-inset: calc(env(safe-area-inset-top, 0px) + 20px);
+  --header-height: calc(48px + var(--nav-inset));
+}
+body { margin: 0; font-family: sans-serif; }
+.page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+.page-header {
+  --nav-control-height: 36px;
+  padding-inline: calc((var(--header-height) + var(--nav-inset) - var(--nav-control-height)) / 2);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: 48px;
+  padding-top: var(--nav-inset);
+  align-items: center;
+  min-height: 48px;
+  pointer-events: none;
+}
+#view-tabs, #back {
+  grid-row: 1; align-self: center; isolation: isolate;
+  box-sizing: border-box; height: var(--nav-control-height);
+  color: #eef1f2;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  filter: drop-shadow(0 1px 1px #30333726);
+}
+#view-tabs {
+  grid-column: 2;
+  align-items: center; gap: 2px; padding: 2px;
+  pointer-events: auto; border-radius: 999px;
+}
+#view-tabs, #back {
+  border: 1px solid #b9c0c3;
+  background: linear-gradient(#fff, #f2f4f4 52%, #e1e5e7);
+  box-shadow: inset 0 1px 0 #fff;
+}
+#back {
+  grid-column: 1; justify-self: start;
+  width: var(--nav-control-height); padding: 0;
+  display: grid; place-items: center;
+  appearance: none; border-radius: 50%; color: #40494e;
+  font-size: 19px; line-height: 1; cursor: pointer; pointer-events: auto;
+  transition: opacity 150ms ease-out, visibility 0s;
+}
+#back[inert] {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition-delay: 0s, 150ms;
+}
+#back.in-passage {
+  visibility: visible; opacity: var(--back-opacity); transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #back { transition: none; }
+}
+#view-tabs a {
+  pointer-events: auto; position: relative; display: grid; place-items: center;
+  box-sizing: border-box; width: 53px; height: 30px; border-radius: inherit;
+  font: 500 14px/1 "Segoe UI", "Helvetica Neue", sans-serif;
+  color: #515a5f; text-decoration: none;
+}
+#view-tabs a[aria-current="page"] { color: #1e272c; font-weight: 650; }
+#view-tabs a:hover, #back:hover { color: #12191c; }
+#view-tabs a:focus-visible, #back:focus-visible { outline: 2px solid #465863; outline-offset: 2px; }
+#view-tabs a:focus-visible { outline-offset: -3px; }
+@media (forced-colors: active) {
+  #view-tabs a { background: Canvas; color: LinkText; }
+  #view-tabs a[aria-current="page"] { outline: 1px solid Highlight; outline-offset: -2px; }
+}
+nav { display: flex; gap: 8px; }
+#pages { overflow-x: clip; }
+#map-panel, #feed-panel { scroll-margin-top: var(--header-height); }
+#feed-panel {
+  height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  scroll-snap-type: y mandatory;
+}
+.feed-slide {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px 16px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.feed-card {
+  box-sizing: border-box;
+  width: min(100%, 33rem);
+  padding: clamp(18px, 3vw, 30px);
+  overflow-wrap: anywhere;
+}
+.feed-card header { display: flex; align-items: center; gap: 14px; }
+.feed-card img { width: 64px; height: 96px; object-fit: cover; border-radius: 6px; }
+.feed-card h2 { margin: 0; font-size: 1.05rem; font-weight: 550; }
+.feed-card header p { margin: 4px 0 0; color: #555; }
+.feed-card header a { color: inherit; }
+.feed-reading-link { display: block; color: inherit; text-decoration: none; }
+.feed-reading-link h3 { margin: 1.1em 0 0; font-size: 1.15rem; line-height: 1.3; }
+.feed-reading-link:is(:hover, :focus-visible) h3 { text-decoration: underline; }
+.feed-reading-link .feed-passage { margin-top: .55em; }
+.feed-passage { margin: 1.2em 0 0; font-size: clamp(1.05rem, 2.2vw, 1.35rem); line-height: 1.5; }
+.page { padding-block: 12px 20vh; }
+.grid-heading { margin: 0 0 20px; font: inherit; }
+#media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+}
+body:has(#map-panel:not([hidden]) #media:not([hidden])) .page-header {
+  margin-bottom: calc(0px - var(--header-height));
+}
+#categories { touch-action: none; cursor: grab; position: relative; width: min(510px, 82vw, 56dvh); aspect-ratio: 1; }
+.bubble-scene, .bubble-labels { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.bubble-scene { pointer-events: none; }
+#categories.bubble-fallback .category { background: white; border: 1px solid #aaa; }
+.category {
+  position: absolute; box-sizing: border-box; display: grid; align-content: center;
+  justify-items: center; gap: 2px; margin: 0; padding: 0; border: 0;
+  border-radius: 50%; clip-path: circle(50%); background: transparent; color: #252525;
+  font: 600 clamp(12px, 2vw, 19px)/1.1 Arial, sans-serif;
+  text-shadow: none; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#categories.turning, #categories.turning * { cursor: grabbing; }
+.bubble-caption {
+  display: grid; justify-items: center; gap: 1px; width: max-content;
+  font: 500 1em/1.08 "Segoe UI", "Myriad Pro", "Trebuchet MS", sans-serif;
+  color: #535353; white-space: nowrap; pointer-events: none;
+  text-shadow: -.45px -.7px 0 white, .45px .85px 0 rgb(25 25 25 / 46%);
+}
+.bubble-rendered .bubble-caption { visibility: hidden; }
+.bubble-fallback .category:hover { background: rgb(255 255 255 / 8%); }
+.category:active, .category.dragging { cursor: grabbing; }
+.category:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px white, inset 0 0 0 5px #555; }
+@media (forced-colors: active) {
+  .category { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; text-shadow: none; }
+  .bubble-rendered .bubble-caption { visibility: visible; }
+  .bubble-caption { color: ButtonText; text-shadow: none; }
+  .category:focus-visible { border: 4px solid Highlight; }
+}
+[hidden] { display: none !important; }
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  align-items: start;
+  gap: 24px 16px;
+}
+.grid-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 0;
+  padding: 0;
+  background: white;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  user-select: none;
+}
+button.grid-card { cursor: pointer; }
+.song { position: relative; }
+.music-title, .artist-link { color: inherit; font: inherit; }
+button.music-title, .artist-link { border: 0; background: none; padding: 0; text-align: inherit; cursor: pointer; }
+button.music-title::after { content: ''; position: absolute; inset: 0; }
+.artist-link { position: relative; text-decoration: underline; }
+button.music-title:hover, button.music-title:focus-visible { text-decoration: underline; }
+.song-cover { aspect-ratio: 1; margin-bottom: 8px; background: #f4f4f4; }
+.song-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.song small { display: block; margin-top: 2px; color: #555; }
+.song-list, .play-history {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+  gap: 12px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.song-list li { padding: 5px 0; }
+.song-list .song {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  width: 100%;
+  column-gap: 12px;
+  text-align: left;
+}
+.song-list .song-cover { grid-row: 1 / span 2; margin: 0; align-self: center; }
+.song-list .music-title { align-self: end; }
+.album-tracks [aria-disabled="true"] .song { color: #777; }
+.album-tracks [aria-disabled="true"] small { color: inherit; }
+.album-tracks [aria-disabled="true"] img { filter: grayscale(1); opacity: .45; }
+body:has(#map-panel:not([hidden]) .gallery-page:not([hidden])),
+#media { background-color: #fafafa; }
+.grid-card.gallery-cover { aspect-ratio: var(--cover-aspect, 2 / 3); background: transparent; }
+.gallery-cover:focus-visible { outline: 2px solid #555; outline-offset: 3px; }
+.gallery-page {
+  position: fixed; inset: 0; max-width: none; padding: 0;
+  overflow: clip; isolation: isolate; background: var(--gallery-background);
+}
+.gallery-page[data-preview] { visibility: hidden; pointer-events: none; }
+.gallery-page[data-preview].in-passage {
+  visibility: visible;
+  opacity: var(--poster-opacity);
+  clip-path: var(--orb-opening);
+  will-change: opacity, clip-path;
+}
+.gallery-page[data-preview].in-passage .cover-gallery {
+  transform: scale(var(--poster-scale));
+  transform-origin: var(--orb-center);
+}
+.cover-gallery {
+  position: absolute; inset: 0; box-sizing: border-box;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  padding: calc(var(--header-height) + 20px) clamp(16px, 3vw, 48px) 5rem;
+  background: var(--gallery-background); user-select: none;
+}
+.cover-grid {
+  position: relative;
+  --cover-width: min(100%, clamp(68px, 7.7vw, 122px));
+  display: grid; grid-template-columns: repeat(auto-fit, var(--cover-width));
+  justify-content: center; align-items: start; gap: clamp(14px, 1.54vw, 24px);
+}
+.gallery-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--cover-aspect, 2 / 3);
+  object-fit: cover;
+  margin: 0 auto 8px;
+  pointer-events: none;
+}
+.media-grid:has(> .grid-card.gallery-cover) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr));
+}
+.grid-card.gallery-cover img {
+  margin: 0; border-radius: 2px;
+  box-shadow: 0 1px 2px #17191b26;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tilting-cover img {
+    transform: perspective(540px) rotateX(0deg) rotateY(0deg);
+    transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  .tilting-cover:hover:not(:active) img {
+    transform: perspective(540px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+    box-shadow: 0 3px 6px #17191b2b, 0 1px 1px #17191b26;
+  }
+}
+
+/* Keep the poster bitmap reusable throughout the zoom. Painting a shadow or
+   rounded edge on the image itself makes Chromium rasterize new tiles. */
+#movies .gallery-cover {
+  will-change: transform;
+  border-radius: 2px;
+  overflow: clip;
+  filter: drop-shadow(0 1px 2px #17191b26);
+}
+#movies .gallery-cover img {
+  will-change: transform;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #movies .gallery-cover:hover:not(:active) {
+    filter: drop-shadow(0 3px 6px #17191b2b);
+  }
+}
+
+.movie-poster-slot, .poster-surface, .poster-dock { display: contents; }
+.gallery-cover:not(:has(img, .movie-poster-slot:empty))::before {
+  content: attr(data-title); display: grid; place-items: center; height: 100%;
+  box-sizing: border-box; padding: 8px; background: #eee; color: #505050; font-size: .8rem;
+}
+#books .gallery-cover img { object-fit: contain; }
+.gallery-empty { position: absolute; inset: 45% 0 auto; text-align: center; }
+.source-tile {
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: inherit;
+  text-decoration: none;
+  font-weight: bold;
+}
+.credits-module { min-width: 0; border: 1px solid; padding: 12px; }
+.credits-module h3 { margin: 0 0 12px; font-size: 1rem; }
+.people-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 80px), 1fr));
+  gap: 16px 12px;
+}
+.people-grid li { text-align: center; max-width: 152px; justify-self: center; width: 100%; }
+.people-grid small { display: block; margin-top: 2px; color: #555; }
+button.source-tile { background: white; font-family: inherit; font-size: inherit; cursor: pointer; }
+.wiki-reader { max-width: 70ch; line-height: 1.55; overflow-wrap: anywhere; overflow-x: auto; }
+.wiki-reader table { border-collapse: collapse; }
+.wiki-reader td, .wiki-reader th { padding: 4px 8px; border: 1px solid #ccc; }
+.wiki-closed { display: contents; }
+.wiki-source { margin-block: 20px; font-size: .85rem; }
+.wiki-workspace {
+  --pane-gap: 36px;
+  --pane-top: calc(var(--header-height) + 16px);
+  display: flex; align-items: flex-start; gap: var(--pane-gap);
+  width: 100%; min-width: 0; box-sizing: border-box;
+}
+.wiki-origin { flex: 0 0 calc(100% - min(40vw, 54ch) - var(--pane-gap)); min-width: 0; }
+.wiki-pane {
+  position: sticky; top: var(--pane-top);
+  flex: 0 0 min(40vw, 54ch); min-width: 0;
+  box-sizing: border-box; display: flex; flex-direction: column;
+  max-height: calc(100dvh - var(--pane-top) - 32px);
+  padding: clamp(18px, 2vw, 30px); overflow: hidden;
+}
+.feed-card, .wiki-pane {
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse 55% 19% at 27% 5%, #ffffffa8, transparent 85%),
+    radial-gradient(ellipse 68% 23% at 82% 101%, #ffffff68, transparent 88%),
+    linear-gradient(156deg, #8b989d33, #dee4e51c 40%, #acb6ba2b 75%, #84929736);
+  -webkit-backdrop-filter: blur(12px) saturate(110%);
+  backdrop-filter: blur(12px) saturate(110%);
+  color: #45494a;
+  box-shadow: inset -3px -5px 12px -4px #49555b38, inset 2px 3px 10px -4px #7b858a25,
+    0 3px 7px -4px #25303736, 0 16px 32px -14px #25303740;
+}
+.wiki-pane header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.wiki-pane header h2 { margin: 0; font-size: 1.05rem; font-weight: 550; overflow-wrap: anywhere; }
+.wiki-pane header button {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px;
+  appearance: none; border: 0; padding: 0; background: transparent; color: #505657; cursor: pointer;
+}
+.wiki-pane .wiki-reader { box-sizing: border-box; margin: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
+.wiki-pane .wiki-reader > :first-child { margin-top: 0; }
+.wiki-pane .wiki-reader > :last-child { margin-bottom: 0; }
+.bubble-page-body:has(.section-workspace) { max-width: none; }
+.section-workspace {
+  --heading-size: clamp(138px, 24vmin, 196px);
+  --heading-gap: clamp(18px, 4vh, 38px);
+}
+.bubble-page-body .section-workspace > .wiki-origin {
+  flex: 0 0 min(100%, 70ch); min-width: 0; margin-inline: auto;
+  display: grid; grid-template-rows: var(--heading-size) auto;
+  row-gap: var(--heading-gap); align-items: end;
+}
+.bubble-page-body .section-workspace[data-expanded] > .wiki-origin {
+  margin-inline: max(0px, calc((100% - 70ch - var(--pane-gap) - min(40vw, 54ch)) / 2)) 0;
+}
+.bubble-page-body .section-workspace .sphere-heading {
+  width: var(--heading-size); place-self: center; margin: 0;
+}
+.bubble-page-body .section-workspace[data-expanded] .sphere-heading {
+  justify-self: start;
+}
+.bubble-page-body .wiki-pane > .wiki-reader { align-self: stretch; margin: 0; }
+.feed-slide:has(.wiki-workspace) { display: block; }
+.feed-slide .wiki-workspace { height: calc(100dvh - var(--header-height) - 24px); overflow-x: auto; padding: 12px; }
+.feed-slide .wiki-origin { display: grid; align-self: center; justify-items: center; }
+.feed-slide .wiki-pane { position: static; }
+@media (max-width: 760px) {
+  .wiki-origin, .wiki-pane { flex: 0 0 min(84vw, 54ch); }
+}
+.person-link { width: 100%; padding: 0; font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  width: min(100%, 72px);
+  margin: 0 auto 6px;
+  background: #f2f2f2;
+  color: #666;
+}
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
