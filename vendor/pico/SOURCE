@@ -1,0 +1,3 @@
+pico.js is from https://github.com/nenadmarkus/picojs at afffa50ec4134a47005f2cbf8112eaa69f65f37e, with an ES module export.
+facefinder.bin is bench/cascades/facefinder from https://github.com/nenadmarkus/pico, SHA-256 d8014993e7298c7b1865d1f8b855d6dbf4ec5c808bf879e2091ab6837abf90cd.
+Both projects use the MIT license.

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { albumListens, buildLibrary, fullAlbumCount, heardFullEdition, descriptionKey, recordingIdsByTitle } from '../music-library.js'
-import { loadTracks } from '../album-tracks.mjs'
+import { cachedTracks } from '../album-tracks.mjs'
 import { apiClient, saveJson } from './music-http.mjs'
 
 const folder = new URL('../data/', import.meta.url)
@@ -21,7 +21,7 @@ try { editions = await read('music-album-tracks.json') } catch (error) {
 
 async function indexTracklist(id) {
   try {
-    const tracks = await loadTracks(id)
+    const tracks = await cachedTracks(id)
     editions[id] = { length: tracks.length, recordings: tracks.map(track => track.mbid || null),
       recordingIdsByTitle: recordingIdsByTitle(tracks) }
   } catch (error) {
@@ -34,7 +34,7 @@ async function indexTracklist(id) {
 const titleEditions = new Set()
 for (const song of library.songs.values()) {
   for (const entry of song.entries) {
-    if (entry.groupId && !song.id && !entry.suggestedRecordingId && entry.hasSuggestion) titleEditions.add(entry.releaseId)
+    if (entry.releaseId && entry.groupId && !song.id && !entry.suggestedRecordingId && entry.hasSuggestion) titleEditions.add(entry.releaseId)
   }
 }
 for (const id of titleEditions) {
@@ -45,7 +45,7 @@ const listens = albumListens(library, editions)
 // One batch of release lengths can rule out many incomplete albums before
 // looking up full tracklists. Length alone can never qualify an album.
 const unknown = [...library.albums.values()].flatMap(album => [...album.editions.keys()])
-  .filter(id => listens.has(catalog.releases[id].id) && !editions[id])
+  .filter(id => listens.has(catalog.releases[id]?.id) && !editions[id])
 const get = apiClient()
 for (let i = 0; i < unknown.length; i += 40) {
   const ids = unknown.slice(i, i + 40)
@@ -55,6 +55,7 @@ for (let i = 0; i < unknown.length; i += 40) {
   for (const row of releases) {
     if (ids.includes(row.id) && Number.isInteger(row['track-count'])) editions[row.id] = { length: row['track-count'] }
   }
+  await saveJson(file, editions)
 }
 
 for (const album of library.albums.values()) {

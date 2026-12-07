@@ -3,11 +3,15 @@ import { Artwork, DetailNavigation, Heading, useOpenPage } from './ui.jsx'
 import { PersonPortrait, SphereFace, SphereHeading } from './sphere-face.jsx'
 import { measureArtwork, mountDetailRoom } from './detail-room.js'
 import { tiltPoster } from './cover-gallery.jsx'
+import { MovieBackdrop } from './movie-backdrop.jsx'
+import { CoverArtwork, isArchiveCover } from './cover-artwork.jsx'
+import { AlbumOverview } from './album-overview.jsx'
 import './detail.css'
 
 const SelectedPanel = createContext(null)
 
 export function restoreDetailPanel(parent, saved) {
+  if (parent.id.startsWith('album-') && saved.label === 'Tracklist') return
   if (!parent.artDetail || saved.id !== parent.id + '/' + encodeURIComponent(saved.label)) return
   return { id: saved.id, label: saved.label, zoomId: saved.label, bubbleDive: true,
     content: <SelectedPanel.Provider value={saved.label}>{parent.content}</SelectedPanel.Provider> }
@@ -27,7 +31,7 @@ function DetailArtwork({ art, preview, travelling }) {
   return <Artwork src={src} fallback={preview} lazy={false} />
 }
 
-function SharedMovieArtwork({ art, navigation }) {
+function SharedCoverArtwork({ art, navigation }) {
   const target = useRef(null)
   const [standalone, setStandalone] = useState(false)
   const entry = navigation?.entry
@@ -49,7 +53,7 @@ function SharedMovieArtwork({ art, navigation }) {
   const settled = navigation?.active && !navigation.passage
   useEffect(() => {
     const image = target.current?.querySelector('img')
-    if (!settled || !image || !art || image.currentSrc === art || image.srcset) return
+    if (!settled || !image || !art || isArchiveCover(art) || image.currentSrc === art || image.srcset) return
     let live = true
     const full = new Image()
     full.src = art
@@ -57,11 +61,12 @@ function SharedMovieArtwork({ art, navigation }) {
     return () => { live = false }
   }, [settled, art, entry])
   return <><span className="poster-dock" ref={target} />
-    {standalone && <DetailArtwork art={art} preview={entry?.coverSrc} travelling={Boolean(navigation?.passage)} />}
+    {standalone && (isArchiveCover(art) ? <CoverArtwork src={art} /> :
+      <DetailArtwork art={art} preview={entry?.coverSrc} travelling={Boolean(navigation?.passage)} />)}
   </>
 }
 
-export function DetailScene({ title, art, square, context, poster, showTitle, children }) {
+export function DetailScene({ title, art, square, context, coverLayout, overview, byline, metadata, inlineContent, asideContent, children }) {
   const bubbles = Children.toArray(children)
   const split = Math.ceil(bubbles.length / 2)
   const host = useRef(null)
@@ -92,25 +97,37 @@ export function DetailScene({ title, art, square, context, poster, showTitle, ch
     if (!target?.rect.width) { finish(); return }
     room.current.travel(target, returning, finish, source)
   }, [passage, finish, navigation?.entry])
-  if (selectedPanel) return <>{children}</>
-  return <article className="detail-scene" ref={host}>
+  if (selectedPanel) return <>{byline}{children}</>
+  return <article className={coverLayout ? "detail-scene cover-detail" : "detail-scene"} data-square-cover={square || undefined} ref={host}>
     <div className="detail-interior">
-      <div className="detail-background" aria-hidden="true" />
-      <div className="detail-world">
+      {coverLayout && art ? <MovieBackdrop poster={art} active={active} /> : <div className="detail-background" aria-hidden="true" />}
+      {coverLayout && <div className="cover-intro">
+        <div className="cover-copy">
+          <Heading>{title}</Heading>
+          {byline && <div className="cover-byline">{byline}</div>}
+          {overview && !square && <p>{overview}</p>}
+          {metadata}
+          {context && <small>{context}</small>}
+        </div>
+        {square && overview && <AlbumOverview text={overview} />}
+      </div>}
+      <div className="detail-world" data-has-aside={asideContent ? true : undefined}>
+        {asideContent}
         <div className="detail-options">
+          {inlineContent}
           <div className="detail-orbit orbit-left">{bubbles.slice(0, split)}</div>
           <div className="detail-orbit orbit-right">{bubbles.slice(split)}</div>
         </div>
       </div>
     </div>
-    <header className={showTitle ? "detail-center with-title" : "detail-center"}>
-      <div className={'detail-art' + (square ? ' square' : '') + (poster ? ' tilting-cover' : '')}
-        onPointerMove={poster ? tiltPoster : undefined}>
-        {poster ? <SharedMovieArtwork art={art} navigation={navigation} /> :
+    <header className="detail-center">
+      <div className={'detail-art' + (square ? ' square' : '') + (coverLayout ? ' tilting-cover' : '')}
+        onPointerMove={coverLayout ? tiltPoster : undefined}>
+        {coverLayout ? <SharedCoverArtwork art={art} navigation={navigation} /> : isArchiveCover(art) ? <CoverArtwork src={art} /> :
           <DetailArtwork art={art} preview={navigation?.entry.coverSrc} travelling={Boolean(passage)} />}
       </div>
-      <Heading>{title}</Heading>
-      {context && <p>{context}</p>}
+      {!coverLayout && <Heading>{title}</Heading>}
+      {!coverLayout && context && <p>{context}</p>}
     </header>
   </article>
 }

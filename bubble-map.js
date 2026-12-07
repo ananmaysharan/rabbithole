@@ -1,5 +1,4 @@
 import { apparentSize, enterDuration, exitDuration, passageAt } from './zoom-passage.js'
-import { createMapRoom } from './map-room.js'
 import { innerRadius, settleBubbles, stepBubbles, stepTime } from './bubble-physics.js'
 import { hierarchy, pack } from 'd3-hierarchy'
 import { Quaternion, Vector3, Vector4 } from 'three'
@@ -21,9 +20,7 @@ function projectBubble(body, shellOffset) {
 function makeScene(canvas, bubbles, shellOffset) {
   const globe = createBubbleScene(canvas, 1, true)
   if (!globe) throw new Error('Bubble renderer unavailable')
-  const { scene, camera, group } = globe
-  const room = createMapRoom(shellOffset)
-  scene.add(room.mesh)
+  const { camera, group } = globe
   let pixelWidth = 0, pixelHeight = 0, painted = false
   for (const bubble of bubbles) {
     bubble.neighbors = bubbles.filter(other => other !== bubble)
@@ -33,17 +30,12 @@ function makeScene(canvas, bubbles, shellOffset) {
   }
   return {
     software: globe.software,
-    dispose() {
-      globe.dispose()
-      room.mesh.geometry.dispose()
-      room.mesh.material.dispose()
-    },
+    dispose: globe.dispose,
     resize(width, height, stageWidth, dpr) {
       const viewHeight = viewSize * height / stageWidth
       camera.aspect = width / height
       camera.fov = 2 * Math.atan(viewHeight / (2 * cameraDistance)) * 180 / Math.PI
       camera.updateProjectionMatrix()
-      room.resize(viewHeight * camera.aspect, viewHeight, cameraDistance)
       if (pixelWidth !== Math.round(width * dpr) || pixelHeight !== Math.round(height * dpr)) painted = false
       pixelWidth = Math.round(width * dpr)
       pixelHeight = Math.round(height * dpr)
@@ -94,18 +86,17 @@ function makeScene(canvas, bubbles, shellOffset) {
 
 // Keep the expensive glass frame still on a software GPU. Let the incoming
 // gallery expand from the selected pearl as its contents come into focus.
-function compositeTravel(canvas, gallery, back, start) {
+function compositeTravel(canvas, gallery, start) {
   const bounds = canvas.getBoundingClientRect()
   const origin = `${bounds.left + start.x}px ${bounds.top + start.y}px`
   const timing = { duration: enterDuration, fill: 'both' }
-  const opening = [], arrow = []
+  const opening = []
   for (let i = 0; i <= 40; i++) {
-    const { camera, label, reveal, back: opacity } = passageAt(i / 40)
+    const { camera, label, reveal } = passageAt(i / 40)
     opening.push({ transformOrigin: origin, transform: `scale(${.86 + .14 * camera})`,
       opacity: Math.max(reveal, label * .7) })
-    arrow.push({ opacity })
   }
-  return [gallery.animate(opening, timing), back.animate(arrow, timing)]
+  return gallery.animate(opening, timing)
 }
 
 export function drawBubbleMap(stage, buttons, openCategory) {
@@ -270,19 +261,16 @@ export function drawBubbleMap(stage, buttons, openCategory) {
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(stage, type, releaseShell)
 
-  const backButton = document.getElementById('back')
   let flight = null
 
   function clearFlight() {
     if (!flight) return
     cancelAnimationFrame(flight.frame)
-    for (const animation of flight.animations || []) {
-      animation.onfinish = null
-      animation.cancel()
+    if (flight.animation) {
+      flight.animation.onfinish = null
+      flight.animation.cancel()
     }
     scene.resetCamera(flight.body)
-    backButton.classList.remove('in-passage')
-    backButton.style.removeProperty('--back-opacity')
     flight.gallery.classList.remove('in-passage')
     for (const name of ['--orb-center', '--orb-opening', '--poster-opacity', '--poster-scale']) {
       flight.gallery.style.removeProperty(name)
@@ -307,20 +295,17 @@ export function drawBubbleMap(stage, buttons, openCategory) {
       inPassage = true
       flight = { body, gallery, center: body.center.clone().add(shellOffset), progress: returning ? 1 : 0 }
       gallery.classList.add('in-passage')
-      backButton.classList.add('in-passage')
       if (scene.software) {
         const start = scene.enter(body, flight.center, 0, 0)
         if (!scene.painted) scene.render()
-        flight.animations = compositeTravel(canvas, gallery, backButton, start)
-        for (const animation of flight.animations) animation.currentTime = returning ? enterDuration : 0
+        flight.animation = compositeTravel(canvas, gallery, start)
+        flight.animation.currentTime = returning ? enterDuration : 0
       }
     }
-    if (flight.animations) {
-      flight.animations[0].onfinish = finish
-      for (const animation of flight.animations) {
-        animation.updatePlaybackRate(returning ? -enterDuration / exitDuration : 1)
-        animation.play()
-      }
+    if (flight.animation) {
+      flight.animation.onfinish = finish
+      flight.animation.updatePlaybackRate(returning ? -enterDuration / exitDuration : 1)
+      flight.animation.play()
       return
     }
     cancelAnimationFrame(flight.frame)
@@ -330,11 +315,10 @@ export function drawBubbleMap(stage, buttons, openCategory) {
 
     function sample(progress) {
       flight.progress = progress
-      const { camera, label, reveal, back, interiorScale } = passageAt(progress)
+      const { camera, label, reveal, interiorScale } = passageAt(progress)
       const orb = scene.enter(body, flight.center, label, camera)
       const bounds = canvas.getBoundingClientRect()
       const origin = (bounds.left + orb.x) + 'px ' + (bounds.top + orb.y) + 'px'
-      backButton.style.setProperty('--back-opacity', back)
       gallery.style.setProperty('--orb-center', origin)
       gallery.style.setProperty('--orb-opening', 'circle(' + orb.radius + 'px at ' + origin + ')')
       gallery.style.setProperty('--poster-opacity', reveal)

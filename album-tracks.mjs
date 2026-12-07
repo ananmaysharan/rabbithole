@@ -1,3 +1,4 @@
+import { tracksFromRelease } from './tracks-from-release.mjs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { apiClient, saveJson } from './scripts/music-http.mjs'
 
@@ -6,24 +7,11 @@ const get = apiClient()
 const folder = new URL('./data/tracklists/', import.meta.url)
 const trackFile = id => new URL(encodeURIComponent(id) + '.json', folder)
 
-export async function loadTracks(id) {
+export async function loadTracks(id, getRelease = get) {
   const url = new URL('https://musicbrainz.org/ws/2/release/' + id)
   url.search = 'inc=recordings+artist-credits&fmt=json'
-  const release = await get(url)
-  const tracks = release.media.toSorted((a, b) => a.position - b.position).flatMap(medium => {
-    const entries = [...(medium.pregap ? [medium.pregap] : []), ...medium.tracks, ...(medium['data-tracks'] || [])]
-    return entries.toSorted((a, b) => a.position - b.position).map(t => {
-      const credits = t['artist-credit'] || t.recording?.['artist-credit'] || release['artist-credit']
-      return {
-        number: release.media.length > 1 ? medium.position + '.' + t.number : t.number,
-        title: t.title || t.recording?.title, mbid: t.recording?.id, recordingTitle: t.recording?.title,
-        recordingArtist: t.recording?.['artist-credit']?.map(a => a.name + (a.joinphrase || '')).join(''),
-        artists: credits.map(a => ({ id: a.artist.id, name: a.name, join: a.joinphrase || '' })),
-        artist: credits.map(a => a.name + (a.joinphrase || '')).join(''),
-      }
-    })
-  })
-  if (!tracks.length) throw new Error('Missing tracklist')
+  const release = await getRelease(url)
+  const tracks = tracksFromRelease(release)
   try {
     await mkdir(folder, { recursive: true })
     await saveJson(trackFile(id), tracks)
@@ -33,14 +21,14 @@ export async function loadTracks(id) {
   return tracks
 }
 
-async function cachedTracks(id) {
+export async function cachedTracks(id, getRelease = get) {
   try {
     const tracks = JSON.parse(await readFile(trackFile(id), 'utf8'))
     if (Array.isArray(tracks) && tracks.length && tracks.every(track => track?.title && track.number != null)) return tracks
   } catch (error) {
     if (error.code !== 'ENOENT') console.warn('Could not read album tracklist:', error.message)
   }
-  return loadTracks(id)
+  return loadTracks(id, getRelease)
 }
 
 export function serveAlbumTracks(server) {

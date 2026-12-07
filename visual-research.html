@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" sizes="64x64" href="/hole.png">
+    <title>visual research catalog · rabbithole</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #fafafa; color: #414648; }
+      header, main { max-width: 1600px; margin-inline: auto; padding-inline: clamp(12px, 3vw, 48px); }
+      header { padding-block: 10px; }
+      header a { display: grid; width: 44px; height: 44px; place-items: center; color: inherit; }
+      a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+      main { --gap: clamp(8px, 1.2vw, 20px); display: grid; gap: var(--gap); padding-bottom: var(--gap); }
+      .row { display: flex; align-items: center; gap: var(--gap); }
+      .row a { display: block; min-width: 0; flex: var(--ratio) 1 0; }
+      img, video { display: block; width: 100%; height: auto; }
+      @media (max-width: 640px) {
+        main { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+        .row { display: contents; }
+        .row:first-child a, .row:last-child a:last-child { grid-column: 1 / -1; }
+      }
+    </style>
+  </head>
+  <body>
+    <header><a href="/" aria-label="Back to index"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m12.5 4-6 6 6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></header>
+    <main aria-label="Visual research catalog">
+    <div class="row">
+      <a href="https://warburg.library.cornell.edu/panels/panel-46/" style="--ratio: 0.7557"><img src="/research/atlas.webp" alt="Aby Warburg’s Mnemosyne Atlas, panel 46: reproductions pinned together on a black board" width="300" height="397" loading="lazy" decoding="async"></a>
+      <a href="https://pages.gseis.ucla.edu/faculty/bates/berrypicking.html" style="--ratio: 1.7792"><img src="/research/bates.webp" alt="Marcia Bates’s berrypicking diagram: successive questions trace a winding path between documents" width="548" height="308" loading="lazy" decoding="async"></a>
+      <a href="https://davidbreskin.com/magazines/3-features/kids-in-the-dark-2/" style="--ratio: 0.7578"><img src="/research/breskin.webp" alt="Opening page of David Breskin’s “Kids in the Dark,” Rolling Stone, November 22, 1984" width="682" height="900" loading="lazy" decoding="async"></a>
+    </div>
+    <div class="row">
+      <a href="https://xanadu.com/xUniverse-D6" style="--ratio: 1.5651"><img src="/research/nelson.webp" alt="Ted Nelson’s 1972 mockup of connections between passages in two windows" width="457" height="292" loading="lazy" decoding="async"></a>
+      <a href="https://xanadu.com/xUniverse-D6" style="--ratio: 1.5375"><img src="/research/xanadu.webp" alt="OpenXanadu showing source passages connected across documents" width="1230" height="800" loading="lazy" decoding="async"></a>
+      <a href="/research/parallel-reader.webp" style="--ratio: 1.6058"><img src="/research/parallel-reader.webp" alt="Rabbithole’s cast list beside a linked article about actor Sparsh Shrivastava" width="1320" height="822" loading="lazy" decoding="async"></a>
+    </div>
+    <div class="row">
+      <a href="/research/horizon.webp" style="--ratio: 1"><img src="/research/horizon.webp" alt="A glass sphere refracting the horizon" width="736" height="736" loading="lazy" decoding="async"></a>
+      <a href="https://x.com/nogp/status/2123463107653640509" aria-label="Opening of nogp’s spherical archive" style="--ratio: 1.3333"><video muted loop playsinline preload="none" poster="/research/archive.webp" src="/research/archive.mp4" width="800" height="600" aria-hidden="true"></video></a>
+      <a href="/research/globe.webp" style="--ratio: 1"><img src="/research/globe.webp" alt="Translucent blue globe with illuminated meridians" width="512" height="512" loading="lazy" decoding="async"></a>
+      <a href="https://x.com/tylerangert/status/2108588538560421892" aria-label="Tyler Angert’s circle-packing study" style="--ratio: 0.5322"><video muted loop playsinline preload="none" poster="/research/packing.webp" src="/research/packing.mp4" width="480" height="902" aria-hidden="true"></video></a>
+    </div>
+    <div class="row">
+      <a href="https://www.penguinrandomhouse.com/books/119451/pale-fire-by-vladimir-nabokov-introduction-by-richard-rorty/" style="--ratio: 0.6489"><img src="/research/pale-fire.webp" alt="Vladimir Nabokov, Pale Fire" width="292" height="450" loading="lazy" decoding="async"></a>
+      <a href="https://www.penguin.co.uk/books/56465/ways-of-seeing-by-berger-john/9780141035796" style="--ratio: 0.6444"><img src="/research/berger.webp" alt="John Berger, Ways of Seeing" width="290" height="450" loading="lazy" decoding="async"></a>
+      <a href="https://www.are.na/block/14458833" style="--ratio: 1.2848"><img src="/research/selmasongs.webp" alt="Back cover of Björk’s Selmasongs, music from Dancer in the Dark" width="600" height="467" loading="lazy" decoding="async"></a>
+      <a href="https://www.are.na/block/14458535" aria-label="Spiritualized – Ladies and Gentlemen We Are Floating in Space Blister Pack (1997)" style="--ratio: 1.5008"><img src="/research/spiritualized.webp" alt="Spiritualized – Ladies and Gentlemen We Are Floating in Space Blister Pack (1997)" width="905" height="603" loading="lazy" decoding="async"></a>
+    </div>
+    <div class="row">
+      <a href="https://www.are.na/block/32725170" aria-label="Xbox 360 NXE dashboard (2008)" style="--ratio: 1.7778"><img src="/research/xbox.webp" alt="Xbox 360 NXE dashboard (2008)" width="1200" height="675" loading="lazy" decoding="async"></a>
+      <a href="/research/layouts.webp" aria-label="Rabbithole movie gallery layout studies" style="--ratio: 1.9715"><img src="/research/layouts.webp" alt="Rabbithole movie gallery layout studies" width="1244" height="631" loading="lazy" decoding="async"></a>
+      <a href="/research/poster-dive.mp4" aria-label="Rabbithole movie poster zoom study" style="--ratio: 1.6000"><video muted loop playsinline preload="none" poster="/research/poster-dive.webp" src="/research/poster-dive.mp4" width="800" height="500" aria-hidden="true"></video></a>
+    </div>
+    </main>
+    <script type="module">
+      const motion = matchMedia('(prefers-reduced-motion: reduce)')
+      const visible = new Set()
+      function sync(video) {
+        if (visible.has(video) && !motion.matches && !document.hidden) video.play().catch(() => {})
+        else video.pause()
+      }
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target)
+          else visible.delete(entry.target)
+          sync(entry.target)
+        }
+      })
+      document.querySelectorAll('video').forEach(video => observer.observe(video))
+      motion.addEventListener('change', () => visible.forEach(sync))
+      document.addEventListener('visibilitychange', () => visible.forEach(sync))
+    </script>
+  </body>
+</html>

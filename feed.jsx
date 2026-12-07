@@ -1,3 +1,4 @@
+import { lastWatchDate } from './credits.js'
 import { memo, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Artwork } from './ui.jsx'
@@ -13,11 +14,6 @@ function shuffle(items) {
     ;[items[i], items[j]] = [items[j], items[i]]
   }
   return items
-}
-
-function lastWatchDate(movie) {
-  return (movie.diary || []).reduce((latest, entry) =>
-    entry.watched > latest ? entry.watched : latest, '')
 }
 
 // Each round gives every eligible film one card. Usually choose among the
@@ -41,7 +37,7 @@ function makeDeck(itemsFor) {
 }
 
 function makeDecks() {
-  const publications = makeDeck(movie => [...publicationsFor(movie).values()].map(publication => ({ publication })))
+  const publications = makeDeck(movie => [...publicationsFor('credits-' + movie.id).values()].map(publication => ({ publication })))
   const wikipedia = makeDeck(movie => articles[movie.id]
     ? (excerpts[movie.id]?.passages || []).map(passage => ({ passage })) : [])
   return [publications, wikipedia].filter(deck => deck.length)
@@ -72,7 +68,7 @@ function ReadingCard({ movie, publication }) {
     observer.observe(card.current)
     return () => { controller.abort(); observer.disconnect() }
   }, [endpoint])
-  return <WikiWorkspace publications={publicationsFor(movie)}><article className="feed-card" ref={card}>
+  return <WikiWorkspace publications={publicationsFor('credits-' + movie.id)}><article className="feed-card" ref={card}>
     <a className="feed-reading-link" href={article.url} aria-label={'Read ' + article.title + ' in ' + article.publisher}>
       <FilmHeader movie={movie}><p>{article.publisher}</p></FilmHeader>
       <h3>{article.title}</h3>

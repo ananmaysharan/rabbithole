@@ -1,16 +1,18 @@
-import { useEffect } from 'react'
 import { DetailBubble, DetailScene } from './detail.jsx'
 import { PersonPortrait, SphereHeading } from './sphere-face.jsx'
 import { Status, useOpenPage, useResource } from './ui.jsx'
 import { CoverGallery, CoverCard } from './cover-gallery.jsx'
-import { directors } from './credits.js'
+import { directors, lastWatchDate } from './credits.js'
 import { WikipediaBubble, WikiWorkspace, wikiPage } from './wikipedia.jsx'
 import { soundtrackPage } from './music.jsx'
 import library from './data/letterboxd.json'
+import releaseDates from './data/movie-release-dates.json'
+import overviews from './data/movie-overviews.json'
 import filmsByPerson from './data/watched-people.json'
 import wikipedia from './data/wikipedia.json'
 import soundtrackIndex from './data/soundtracks.json'
 
+import { ReadingBubbles, restoreReadingPage } from './reading-bubbles.jsx'
 import { publicationsFor } from './reading-library.js'
 
 function ReadingDescription({ article }) {
@@ -22,7 +24,7 @@ function ReadingDescription({ article }) {
 }
 
 function readingPage(movie) {
-  const publications = publicationsFor(movie)
+  const publications = publicationsFor('credits-' + movie.id)
   return { id: 'credits-' + movie.id + '/Reading', label: 'Reading', zoomId: 'Reading', bubbleDive: true,
     content: <WikiWorkspace sectionReader publications={publications}><SphereHeading zoomId="Reading">Reading</SphereHeading>
       <article className="wiki-reader"><ul className="film-reading">{[...publications.values()].map(({ article }) =>
@@ -85,7 +87,7 @@ function otherFilms(personId, movie) {
 
 function personPage(id, name, photo, movie, others = otherFilms(id, movie)) {
   return { bubbleDive: true, id: 'person-' + id + '-from-' + movie.id, zoomId: 'person-' + id, label: name, photo,
-    content: <><SphereHeading zoomId={'person-' + id} src={photo}>{name}</SphereHeading><div className="media-grid">{[movie, ...others].map(film =>
+    content: <><SphereHeading src={photo}>{name}</SphereHeading><div className="media-grid">{[movie, ...others].map(film =>
       <MovieCard item={film} heading={name} key={film.id} />)}</div></> }
 }
 
@@ -95,6 +97,8 @@ function creditsPage(movie, label) {
 }
 
 export function restoreMoviePage(saved) {
+  const reading = restoreReadingPage(saved.id, 'credits')
+  if (reading) return reading
   const credit = /^credits-(\d+)(?:\/(Cast|Director|Reading))?$/.exec(saved.id)
   const person = /^person-(\d+)-from-(\d+)$/.exec(saved.id)
   const wiki = /^wikipedia-(\d+)(?:-section-(\d+))?$/.exec(saved.id)
@@ -102,7 +106,7 @@ export function restoreMoviePage(saved) {
   if (!movieId) return
   const movie = movies.find(item => String(item.id) === movieId)
   if (!movie) return
-  if (credit?.[2] === 'Reading') return publicationsFor(movie).size ? readingPage(movie) : undefined
+  if (credit?.[2] === 'Reading') return publicationsFor('credits-' + movie.id).size ? readingPage(movie) : undefined
   if (credit) return credit[2] ? creditsPage(movie, credit[2]) : moviePage(movie, saved.heading)
   if (person) return personPage(person[1], saved.label, saved.photo, movie)
   if (wikipedia[movie.id]) return wikiPage(movie, wikipedia[movie.id], wiki[2], saved.label)
@@ -132,16 +136,47 @@ function MovieCredits({ movie, director = false }) {
     empty={director ? 'No director listed.' : 'No cast listed.'} />
 }
 
+const watchDateFormat = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+
+function DiaryDetails({ movie }) {
+  const date = lastWatchDate(movie)
+  const rating = movie.rating
+  const review = (movie.diary || []).filter(entry => (entry.review || entry.reviewUrl) && (entry.reviewUrl || entry.url) && entry.rating === rating)
+    .sort((a, b) => (b.watched || '').localeCompare(a.watched || ''))[0]
+  const stars = rating > 0 && <span aria-label={'Rated ' + rating + ' out of 5 stars'} role="img">
+    Rated {'★'.repeat(Math.floor(rating))}{rating % 1 ? '½' : ''}
+  </span>
+  const release = releaseDates[movie.id] || movie.year
+  if (!date && !rating && !release) return null
+  return <div className="movie-diary">
+    {review && stars ? <a href={review.reviewUrl || review.url} target="_blank" rel="noreferrer" aria-label={'Read the Letterboxd review, rated ' + rating + ' out of 5'}>{stars}</a> : stars}
+    {release && <time dateTime={String(release)}>Released {releaseDates[movie.id] ? watchDateFormat.format(new Date(release + 'T00:00:00Z')) : release}</time>}
+    {date && <time dateTime={date}>Watched {watchDateFormat.format(new Date(date + 'T00:00:00Z'))}</time>}
+  </div>
+}
+
+function MoviePeople({ movie }) {
+  const credits = useResource(loadCredits, movie.id)
+  const open = useOpenPage()
+  if (!credits.data) return <aside className="movie-people"><Status resource={credits} loading="Loading credits…" error="Couldn’t load the credits." /></aside>
+  const crew = groupPeople(directors(credits.data.crew), 'job')
+  const cast = groupPeople(credits.data.cast, 'character')
+  return <aside className="movie-people" aria-label="Film credits">
+    {crew.length > 0 && <section><h3>{crew.length === 1 ? 'Director' : 'Directors'}</h3>
+      <People movie={movie} people={crew} /></section>}
+    {cast.length > 0 && <section><h3>Cast</h3>
+      <People movie={movie} people={cast.slice(0, 5)} />
+      {cast.length > 5 && <button className="full-cast" data-zoom-id="Cast" onClick={e => open(creditsPage(movie, 'Cast'), e.currentTarget)}>And {cast.length - 5} more</button>}
+    </section>}
+  </aside>
+}
+
 function Movie({ movie, heading }) {
-  useEffect(() => {
-    // Cast and Director use the same response. An open panel handles retries.
-    loadCredits(movie.id).catch(() => {})
-  }, [movie.id])
   const ids = [...new Set(soundtrackIndex.films[movie.id]?.soundtracks.map(match => match.releaseGroupId))].filter(id => soundtrackIndex.albums[id])
-  return <DetailScene poster title={movieCaption(movie)} art={movie.poster} context={heading}>
-    {['Cast', 'Director'].map(label => <DetailBubble key={label} label={label} page={creditsPage(movie, label)} />)}
+  return <DetailScene coverLayout title={movie.title} overview={overviews[movie.id]} art={movie.poster} context={heading} metadata={<DiaryDetails movie={movie} />}
+    asideContent={<MoviePeople movie={movie} />}>
     {wikipedia[movie.id] && <WikipediaBubble movie={movie} url={wikipedia[movie.id]} />}
-    {publicationsFor(movie).size > 0 && <DetailBubble label="Reading" page={readingPage(movie)} />}
+    {publicationsFor('credits-' + movie.id).size > 0 && <ReadingBubbles owner={'credits-' + movie.id} />}
     {ids.map(id => <DetailBubble key={id} label="Soundtrack" preview={ids.length > 1 ? soundtrackIndex.albums[id].title : undefined}
       page={soundtrackPage(id)} />)}
   </DetailScene>

@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { createPortal } from 'react-dom'
-import thumbnails from 'virtual:cover-thumbnails'
-import { Artwork } from './ui.jsx'
+import { CoverArtwork } from './cover-artwork.jsx'
 
 const posterHover = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
 
@@ -27,19 +26,19 @@ function MoviePoster({ src }) {
     return () => surface.remove()
   }, [surface])
   return <span ref={slot} className="movie-poster-slot">
-    {createPortal(<Artwork src={thumbnails[src] || src} fallback={src} />, surface)}
+    {createPortal(<CoverArtwork src={src} />, surface)}
   </span>
 }
 
-export function CoverCard({ src, label, title, pageId, onClick, style, sharedPoster }) {
-  return <button type="button" className="grid-card gallery-cover tilting-cover" aria-label={label} data-title={title} data-page-id={pageId}
-    style={style} onPointerMove={tiltPoster} onClick={onClick}>
-    {sharedPoster ? <MoviePoster src={src} /> : <Artwork src={thumbnails[src] || src} fallback={src} />}
+export function CoverCard({ src, label, title, pageId, onClick, style, sharedPoster, titleText, tilt = true, ...events }) {
+  return <button type="button" className={'grid-card gallery-cover' + (tilt ? ' tilting-cover' : '')} aria-label={label} title={titleText} data-title={title} data-page-id={pageId}
+    {...events} style={style} onPointerMove={tilt ? tiltPoster : undefined} onClick={onClick}>
+    {sharedPoster ? <MoviePoster src={src} /> : <CoverArtwork src={src} />}
   </button>
 }
 
 // Lay out each item once. Only the column transforms change when the wall resizes.
-export function CoverGallery({ items, Card, aspect = 2 / 3 }) {
+export function CoverGallery({ items, Card, aspect = 2 / 3, children }) {
   const wall = useRef(null)
   const [columns, setColumns] = useState([])
   const drag = useRef(null)
@@ -47,6 +46,7 @@ export function CoverGallery({ items, Card, aspect = 2 / 3 }) {
 
   useLayoutEffect(() => {
     const grid = wall.current
+    if (!grid) return
     function measure() {
       const width = grid.clientWidth
       if (!width || !items.length) return
@@ -102,7 +102,7 @@ export function CoverGallery({ items, Card, aspect = 2 / 3 }) {
       if (event.detail && dragged.current) event.stopPropagation()
       dragged.current = false
     }} style={{ '--cover-aspect': aspect }}>
-    <div className="cover-grid" ref={wall}>{items.map((item, index) =>
-      <Card key={item.id} item={item} style={columns[index % columns.length]} />)}</div>
+    {children || <div className="cover-grid" ref={wall}>{items.map((item, index) =>
+      <Card key={item.id} item={item} style={columns[index % columns.length]} />)}</div>}
   </div>
 }

@@ -13,7 +13,6 @@ export function passageAt(time) {
     camera,
     label: cue(time, 0, .72),
     reveal: cue(time, .28, .95),
-    back: cue(time, .58, .96),
     interiorScale: .92 + .08 * camera,
   }
 }

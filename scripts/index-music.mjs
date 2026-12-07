@@ -40,38 +40,25 @@ async function releases(ids) {
   }
 }
 
+// The listen carries recording IDs and artist credits directly from ListenBrainz.
+for (const play of plays) {
+  if (!play.trackId || !play.artists?.length || catalog.recordings[play.trackId]) continue
+  catalog.recordings[play.trackId] = { id: play.trackId, title: play.title,
+    artist: play.artists.map(a => a.name + a.join).join(''), artists: play.artists }
+}
+await saveJson(file, catalog)
+
 async function recordings(ids) {
-  const hits = await find('recording', 'rid tid', ids)
-  if (!hits.length) return
-  function link(id, row) {
-    catalog.recordings[id] = { id: row.id, title: row.title, ...artistFields(row) }
+  for (const row of await find('recording', 'rid', ids)) {
+    if (ids.includes(row.id)) catalog.recordings[row.id] = { id: row.id, title: row.title, ...artistFields(row) }
   }
-  for (const row of hits) {
-    if (ids.includes(row.id)) link(row.id, row)
-    for (const release of row.releases || []) for (const medium of release.media || []) {
-      for (const track of medium.track || []) if (ids.includes(track.id)) link(track.id, row)
-    }
-  }
-  const missing = ids.filter(id => !catalog.recordings[id])
-  if (!missing.length) return
-  // Search only shows a sample of each recording’s releases. A singleton exact-ID
-  // query can establish the relationship even when that particular track is omitted.
-  if (ids.length === 1) {
-    if (hits.length === 1) link(ids[0], hits[0])
-    return
-  }
-  // Several track IDs can point at the same recording. Check remaining IDs even
-  // when every hit was already mapped to a different input.
-  const split = Math.ceil(missing.length / 2)
-  await recordings(missing.slice(0, split))
-  if (missing.length > split) await recordings(missing.slice(split))
 }
 
 for (const [key, field, resolve] of [['releases', 'releaseId', releases], ['recordings', 'trackId', recordings]]) {
   const ids = [...new Set(plays.map(p => p[field]).filter(id => uuid.test(id)))]
     .filter(id => !catalog[key][id] && !(catalog.checked[key + id] >= retryAfter))
-  for (let start = 0; start < ids.length; start += 40) {
-    const batch = ids.slice(start, start + 40)
+  for (let start = 0; start < ids.length; start += 25) {
+    const batch = ids.slice(start, start + 25)
     await resolve(batch)
     for (const id of batch) {
       if (!catalog[key][id]) catalog.checked[key + id] = date
@@ -120,8 +107,8 @@ for (const [key, type, field] of [['releases', 'release', 'reid'], ['recordings'
     missing.get(id).push(item)
   }
   const ids = [...missing.keys()]
-  for (let start = 0; start < ids.length; start += 40) {
-    for (const row of await find(type, field, ids.slice(start, start + 40))) {
+  for (let start = 0; start < ids.length; start += 25) {
+    for (const row of await find(type, field, ids.slice(start, start + 25))) {
       for (const item of missing.get(row.id) || []) Object.assign(item, artistFields(row))
       missing.delete(row.id)
     }

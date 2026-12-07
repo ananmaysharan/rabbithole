@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rabbithole",
+  "account_id": "7270e629b58b3a932a5d535ef747b3b2",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [{ "pattern": "rabbithole.ananmay.net", "custom_domain": true }],
+  "preview_urls": false,
+  "build": { "command": "npm run build -- --mode cloudflare && node scripts/prepare-worker.mjs" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "TRACKLISTS", "class_name": "Tracklists" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tracklists"] }]
+}

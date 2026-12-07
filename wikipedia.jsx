@@ -50,6 +50,11 @@ async function fetchSections(href, signal) {
 // Both sizes of the Wikipedia globe subscribe to one article, including
 // requests that are still in flight when the user enters it.
 const articles = new Map()
+function withoutCastSections(sections) {
+  return sections.filter(section => !/^(?:(?:main|principal|ensemble|voice|original) )?cast\b|^characters (?:and|&) cast$/i.test(section.title))
+    .map(section => ({ ...section, children: withoutCastSections(section.children) }))
+}
+
 function articleStore(url) {
   if (articles.has(url)) return articles.get(url)
   const listeners = new Set()
@@ -63,7 +68,8 @@ function articleStore(url) {
     pending = true
     update({})
     try {
-      const data = await fetchSections(url)
+      const sections = await fetchSections(url)
+      const data = withoutCastSections(sections)
       update({ data, packed: packSections(data) })
     } catch {
       update({ error: true })
@@ -129,17 +135,18 @@ async function fetchPublication(endpoint, signal) {
   return page
 }
 
-function PublicationText({ publication }) {
+export function PublicationText({ publication }) {
   const { article, endpoint } = publication
   const resource = useResource(fetchPublication, endpoint)
   const page = resource.data
+  const preview = page?.preview || article.description.replace(/\s*\(\[.*?\]\(https?:.*$/, '')
   return <>
     <p><a href={article.url} target="_blank" rel="noopener noreferrer" data-publisher-original>{article.publisher}</a></p>
     {page?.nodes ? <>{page.byline && <p>{page.byline}</p>}
       {page.nodes.map((node, i) => readableNode(node, article.url, i))}</>
       : page?.pdf ? <iframe className="reading-pdf" title={article.title} src={page.pdf} />
       : !page && !resource.error ? <p role="status">Loading article…</p>
-      : <><p>{page?.preview || article.description.replace(/\s*\(\[.*?\]\(https?:.*$/, '')}</p>
+      : <>{preview && <p>{preview}</p>}
         <p>Continue reading on <a href={article.url} target="_blank" rel="noopener noreferrer" data-publisher-original>{article.publisher}</a>.</p></>}
   </>
 }

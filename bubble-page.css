@@ -38,17 +38,13 @@
   text-wrap: balance; overflow-wrap: anywhere; cursor: pointer;
 }
 .bubble-page-body .portrait { margin: 0 auto 10px; isolation: isolate; font-size: 1.25rem; }
-.bubble-page-body .portrait img { border-radius: 50%; object-position: center 32%; }
-.bubble-page-body .portrait:has(img)::before {
-  content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none;
-  background: var(--pearl-surface) center / contain no-repeat;
-  mix-blend-mode: multiply;
+.portrait-surface {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  overflow: hidden; border-radius: 50%; background: #dadcdd; color: #43484a;
 }
-.bubble-page-body .portrait:has(img)::after {
-  content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(ellipse 48% 28% at 38% 12%, #ffffff55, transparent 85%),
-    radial-gradient(circle at 46% 43%, transparent 53%, #35404630 77%, #ffffff8f 96%);
-  box-shadow: inset 0 0 1px 1px #ffffff63;
+.portrait-surface img {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  max-width: none; max-height: none; object-fit: cover; object-position: 50% 18%;
 }
 .bubble-page-body .person-name { font-weight: 550; }
 .bubble-page-body .person-link:focus-visible, .pearl-tile:focus-visible { outline: 2px solid #53676c; outline-offset: 4px; }
@@ -59,7 +55,6 @@
 
 .sphere-face { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
 .sphere-face + span { position: relative; }
-.sphere-face[data-portrait] + .portrait-initials { visibility: hidden; }
 .bubble-page-body .sphere-heading {
   display: grid; place-items: center; position: relative; box-sizing: border-box;
   width: clamp(138px, 24vmin, 196px); aspect-ratio: 1; border-radius: 50%;

@@ -125,29 +125,15 @@ function sphereLettering(renderer, label, subtitle, size = .34) {
 
 // Estimate how much diffuse studio light adjacent spherical surfaces block.
 // Work in view space, the same space as Three's lighting inputs.
-function pearlMaterial(neighbors, inscription, radius) {
+function pearlMaterial(neighbors, inscription, radius, overArtwork) {
   const material = new MeshPhysicalMaterial({
     map: inscription, bumpMap: inscription, bumpScale: -0.0035 * radius,
     color: 0xffffff, roughness: 0.20, clearcoat: 0.44, clearcoatRoughness: 0.12,
-    transmission: 0.76, thickness: 0.7, ior: 1.36, transparent: true,
+    transmission: overArtwork ? 0 : 0.76, thickness: 0.7, ior: 1.36, transparent: true,
   })
   const inscriptionFade = { value: 0 }
   material.userData.inscriptionFade = inscriptionFade
   material.onBeforeCompile = shader => {
-    // A portrait sits on a flat plane behind the glass. Project its crop in
-    // camera space so the curved rim affects the lighting only.
-    if (material.defines?.PEARL_PORTRAIT) {
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vPortraitUv;')
-        .replace('#include <project_vertex>', `#include <project_vertex>
-          vPortraitUv = mapTransform * vec3((gl_Position.xy + gl_Position.w) * 0.5, gl_Position.w);`)
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vPortraitUv;')
-        .replace('#include <map_fragment>', `
-          vec3 photo = texture2D(map, vPortraitUv.xy / vPortraitUv.z).rgb;
-          float facing = max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0);
-          diffuseColor.rgb *= mix(vec3(1.0), photo, smoothstep(0.14, 0.36, facing));`)
-    }
     shader.uniforms.inscriptionFade = inscriptionFade
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float inscriptionFade;')
@@ -160,7 +146,16 @@ function pearlMaterial(neighbors, inscription, radius) {
         float clearSurface = smoothstep(0.10, 0.93, diffuseColor.r);
         totalDiffuse = mix(printedSurface, totalDiffuse, clearSurface);
         // Leave some of the deeper glass visible where two categories overlap.
-        diffuseColor.a = 1.0 - 0.29 * clearSurface * max(dot(normal, normalize(vViewPosition)), 0.0);`)
+        float facingView = max(dot(normal, normalize(vViewPosition)), 0.0);
+        diffuseColor.a = ${overArtwork
+          ? 'mix(1.0, 0.30 + 0.45 * pow(1.0 - facingView, 2.0), clearSurface)'
+          : '1.0 - 0.29 * clearSurface * facingView'};`)
+    if (overArtwork && inscription) {
+      // Ink is printed on the surface. Keep studio reflections out of the lettering.
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        outgoingLight = mix(vec3(0.028), outgoingLight, clearSurface);
+        #include <opaque_fragment>`)
+    }
     // Subpixel surface grain breaks up perfectly smooth digital gradients.
     shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
@@ -180,13 +175,13 @@ function pearlMaterial(neighbors, inscription, radius) {
           reflectedLight.indirectDiffuse *= 1.0 - 0.36 * facing * coverage;
         }`)
   }
-  material.customProgramCacheKey = () => 'pearl-contact-' + neighbors.length
+  material.customProgramCacheKey = () => 'pearl-contact-' + neighbors.length + '-' + overArtwork
   return material
 }
 
-function shellMaterial() {
+function shellMaterial(overArtwork = false) {
   const glass = new MeshPhysicalMaterial({
-    color: 0xffffff, transmission: 1, thickness: 0.032, ior: 1.48,
+    color: 0xffffff, transmission: overArtwork ? 0 : 1, thickness: 0.032, ior: 1.48,
     roughness: 0.012, transparent: true, depthWrite: false,
   })
   // A white sweep and a gray floor meet on the studio horizon. Trace the
@@ -207,7 +202,7 @@ function shellMaterial() {
       // A broad reflection rolls around the shoulder; the outer lip catches white.
       outgoingLight *= 1.0 - 0.25 * pow(max(0.0, 1.0 - dot(eye, normal)), 1.8);
       outgoingLight = mix(outgoingLight, vec3(0.99), 0.94 * rim);
-      diffuseColor.a = 0.30 + 0.68 * rim;
+      diffuseColor.a = ${overArtwork ? '0.09 + 0.62 * rim' : '0.30 + 0.68 * rim'};
       #include <opaque_fragment>`)
   }
   return glass
@@ -217,7 +212,7 @@ function shellMaterial() {
 let sharedStudio
 
 function createStudio(canvas) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true })
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
   const gl = renderer.getContext()
   const info = gl.getExtension('WEBGL_debug_renderer_info')
   const device = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
@@ -235,12 +230,14 @@ export function createBubbleScene(canvas, framingRadius = 1, direct = false) {
   const ctx = direct ? null : canvas.getContext('2d')
   const { renderer, geometry, glass, environment } = studio
   const scene = new Scene()
-  scene.background = new Color(0xf9f9f9)
+  // The moving poster is composited by the browser behind this canvas.
+  const overArtwork = Boolean(canvas.closest('.detail-scene:has(.movie-backdrop)'))
+  scene.background = overArtwork ? null : new Color(0xf9f9f9)
   scene.environment = environment.texture
   const camera = new PerspectiveCamera(2 * Math.asin(framingRadius / globeDistance) * 180 / Math.PI, 1, .1, 20)
   camera.position.z = globeDistance
   const group = new Group()
-  const shell = new Mesh(geometry, glass)
+  const shell = new Mesh(geometry, overArtwork ? shellMaterial(true) : glass)
   shell.renderOrder = 1
   group.add(shell)
   scene.add(group)
@@ -249,7 +246,7 @@ export function createBubbleScene(canvas, framingRadius = 1, direct = false) {
     scene, camera, group, software: studio.software,
     addPearl(radius, label, subtitle, occluders = [], labelSize) {
       const ink = label ? sphereLettering(renderer, label, subtitle, labelSize) : null
-      const mesh = new Mesh(geometry, pearlMaterial(occluders, ink, radius))
+      const mesh = new Mesh(geometry, pearlMaterial(occluders, ink, radius, overArtwork))
       mesh.scale.setScalar(radius)
       group.add(mesh)
       pearls.push({ mesh, ink })
@@ -263,13 +260,17 @@ export function createBubbleScene(canvas, framingRadius = 1, direct = false) {
       }
       if (renderer.domElement.width !== width || renderer.domElement.height !== height) renderer.setSize(width, height, false)
       renderer.render(scene, camera)
-      ctx?.drawImage(renderer.domElement, 0, 0)
+      if (ctx) {
+        ctx.clearRect(0, 0, width, height)
+        ctx.drawImage(renderer.domElement, 0, 0)
+      }
     },
     dispose() {
       for (const { mesh, ink } of pearls) {
         mesh.material.dispose()
         ink?.dispose()
       }
+      if (overArtwork) shell.material.dispose()
       if (direct) {
         geometry.dispose()
         glass.dispose()

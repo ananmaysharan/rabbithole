@@ -10,9 +10,16 @@ dist/
 *.log
 data/*
 !data/letterboxd.json
+!data/movie-release-dates.json
+!data/movie-overviews.json
+!data/album-descriptions.json
+!data/album-reviews.json
 !data/wikipedia.json
 !data/watched-people.json
 !data/soundtracks.json
 
 !data/movies-grid.webp
 !data/reading/
+
+/.wrangler/
+/worker/library.generated.json

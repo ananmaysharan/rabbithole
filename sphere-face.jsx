@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { SRGBColorSpace, TextureLoader } from 'three'
+import { PortraitPhoto } from './portrait-photo.jsx'
 import { createBubbleScene } from './sphere-studio.js'
 import { passageAt } from './zoom-passage.js'
 
@@ -9,11 +9,11 @@ const faceRadius = .32
 
 // Visible faces share a WebGL context and geometry. Their own canvases hold
 // the last frame so scrolling a long cast list does not spin up render loops.
-export function SphereFace({ src, label, subtitle, children }) {
+export function SphereFace({ label, subtitle, children }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const canvas = ref.current, host = canvas.parentElement
-    let globe, mesh, texture, dive, frame = 0, visible = false, disposed = false
+    let globe, mesh, dive, frame = 0, visible = false
     function draw() {
       frame = 0
       if (!visible || !mesh) return
@@ -37,19 +37,7 @@ export function SphereFace({ src, label, subtitle, children }) {
       globe = createBubbleScene(canvas, faceRadius)
       if (!globe) return
       mesh = globe.addPearl(faceRadius, label, subtitle)
-      if (src) texture = new TextureLoader().load(src, map => {
-        if (disposed) return
-        map.colorSpace = SRGBColorSpace
-        const aspect = map.image.width / map.image.height
-        map.repeat.set(Math.min(1, 1 / aspect), Math.min(1, aspect))
-        map.offset.set((1 - map.repeat.x) * .5, (1 - map.repeat.y) * .68)
-        mesh.material.defines = { ...mesh.material.defines, PEARL_PORTRAIT: 1 }
-        canvas.dataset.portrait = ''
-        mesh.material.map = map
-        mesh.material.bumpMap = null
-        mesh.material.needsUpdate = true
-        schedule()
-      }, undefined, () => {})
+
     }
     function followDive(event) { dive = event.detail; schedule() }
     const visibility = new IntersectionObserver(([entry]) => {
@@ -61,17 +49,14 @@ export function SphereFace({ src, label, subtitle, children }) {
     resize.observe(canvas)
     host.addEventListener('sphere-dive', followDive)
     return () => {
-      disposed = true
       cancelAnimationFrame(frame)
       visibility.disconnect()
       resize.disconnect()
       host.removeEventListener('sphere-dive', followDive)
       delete canvas.dataset.lettered
-      delete canvas.dataset.portrait
-      texture?.dispose()
       globe?.dispose()
     }
-  }, [src, label, subtitle])
+  }, [label, subtitle])
   return <><canvas className="sphere-face" ref={ref} aria-hidden="true" />{children}</>
 }
 
@@ -79,12 +64,14 @@ export function PersonPortrait({ name, src, zoomId }) {
   const initials = name.trim().split(/\s+/).filter((_, i, words) => i === 0 || i === words.length - 1)
     .map(word => Array.from(word)[0]).join('')
   return <><span className="portrait" data-zoom-id={zoomId} aria-hidden="true">
-    <SphereFace src={src} label={initials}><span className="portrait-initials">{initials}</span></SphereFace>
+    <PortraitPhoto key={src} src={src} fallback={initials} />
   </span><span className="person-name">{name}</span></>
 }
 
 export function SphereHeading({ children, zoomId, src }) {
   return <h2 tabIndex={-1} className="grid-heading sphere-heading" data-zoom-id={zoomId}>
-    <SphereFace src={src} label={src ? undefined : children}><span className={src ? 'portrait-caption' : 'bubble-label'}>{children}</span></SphereFace>
+    {src ? <><PortraitPhoto key={src} src={src} fallback={children[0]} />
+      <span className="portrait-caption">{children}</span></> :
+      <SphereFace label={children}><span className="bubble-label">{children}</span></SphereFace>}
   </h2>
 }

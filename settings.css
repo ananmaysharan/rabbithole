@@ -1,0 +1,59 @@
+.source-settings {
+  --ink: #343a3d;
+  width: min(42rem, calc(100% - 3rem));
+  margin: clamp(1.75rem, 5vh, 3.5rem) auto 6rem;
+  color: var(--ink);
+  font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+}
+.source-settings:focus { outline: none; }
+.source-settings > section + section { margin-top: clamp(2rem, 5vh, 3rem); }
+.source-settings h2 {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 550;
+  letter-spacing: -.025em;
+}
+.service-groups {
+  --group-inset: clamp(.875rem, 2.5vw, 1.75rem);
+  display: flex; align-items: stretch; gap: var(--group-inset);
+}
+.service-grid + .service-grid {
+  border-inline-start: 1px solid #d9dddf;
+  padding-inline-start: var(--group-inset);
+}
+.service-grid {
+  display: flex; flex-wrap: wrap; align-items: start;
+  gap: clamp(.5rem, 2vw, 1.25rem);
+  margin: 0; padding: 0; list-style: none;
+}
+.service-item {
+  display: flex; flex-direction: column; align-items: center;
+  width: clamp(5rem, 24vw, 7.5rem); text-align: center;
+}
+.service-orb {
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  border-radius: 50%; width: min(7.25rem, 93%); aspect-ratio: 1;
+  background: radial-gradient(ellipse at 38% 27%, #fff 8%, #f5f6f6 52%, #e1e3e4 85%, #cdd0d2);
+  box-shadow: 0 .6rem .8rem -.65rem #26303655;
+}
+.service-orb img {
+  position: relative; width: 44%; height: 44%; object-fit: contain;
+  pointer-events: none;
+}
+.service-orb img[src$="/letterboxd.svg"] { width: 59%; }
+.service-name { margin-top: .65rem; font-size: .94rem; font-weight: 550; letter-spacing: -.015em; }
+.service-status {
+  display: inline-flex; align-items: center; gap: .3rem;
+  margin-top: .24rem; color: #676d70; font-size: .75rem;
+}
+@media (max-width: 22rem) {
+  .service-groups { flex-direction: column; }
+  .service-grid + .service-grid {
+    border-inline-start: 0; padding-inline-start: 0;
+    border-block-start: 1px solid #d9dddf; padding-block-start: var(--group-inset);
+  }
+}
+@media (max-width: 35rem) {
+  .source-settings { width: calc(100% - 2.5rem); }
+  .service-name { font-size: .85rem; }
+}

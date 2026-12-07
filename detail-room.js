@@ -54,12 +54,12 @@ function zoomGallery(gallery, source, origin, timing) {
 }
 
 export function mountDetailRoom(host, square) {
+  const coverLayout = host.classList.contains('cover-detail')
   const world = host.querySelector('.detail-world')
   const interior = host.querySelector('.detail-interior')
   const center = host.querySelector('.detail-center')
   const options = host.querySelector('.detail-options')
   const cover = host.querySelector('.detail-art')
-  const albumTitle = center.querySelector('.with-title .grid-heading')
   const controls = [...host.querySelectorAll('.detail-bubble')]
   const distance = 4.65
   const camera = new PerspectiveCamera(40, 1, .05, 500)
@@ -69,7 +69,7 @@ export function mountDetailRoom(host, square) {
   const bubbles = controls.map(() => ({ position: new Vector3(), radius: 0 }))
   const point = new Vector3()
   let frame = 0, closed = false, animations = []
-  let width = 0, height = 0, focal, baseWidth, baseHeight, titleDepth = 0
+  let width = 0, height = 0, focal, baseWidth, baseHeight
   let lookX = 0, lookY = 0, targetX = 0, targetY = 0
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   host.classList.add('spatial-detail')
@@ -79,6 +79,11 @@ export function mountDetailRoom(host, square) {
     if (!w || !h || (w === width && h === height)) return
     width = w
     height = h
+    if (coverLayout) {
+      baseWidth = cover.offsetWidth
+      baseHeight = cover.offsetHeight
+      return
+    }
     focal = height / (2 * Math.tan(camera.fov * Math.PI / 360))
     camera.aspect = width / height
     camera.updateProjectionMatrix()
@@ -87,7 +92,6 @@ export function mountDetailRoom(host, square) {
     baseHeight = baseWidth * (square ? 1 : 1.5)
     cover.style.width = baseWidth + 'px'
     cover.style.height = baseHeight + 'px'
-    if (albumTitle) titleDepth = albumTitle.offsetHeight + parseFloat(getComputedStyle(albumTitle).marginTop)
     const columns = bubbles.length
     const ringX = Math.min(width * .355, 375)
     const ringY = Math.min(height * .32, 215)
@@ -135,7 +139,7 @@ export function mountDetailRoom(host, square) {
       const horizontal = bubble.sideAxis === 'x'
       const gap = Math.min(18, width * .035)
       const edge = Math.min(10, width * .02)
-      const posterHalf = (horizontal ? baseWidth : baseHeight) / 2 + (!horizontal && bubble.side > 0 ? titleDepth : 0)
+      const posterHalf = (horizontal ? baseWidth : baseHeight) / 2
       const roomHalf = (horizontal ? width : height) / 2
       const apparentRadius = bubble.radius * focal / Math.sqrt(Math.max(.01, depth ** 2 - bubble.radius ** 2))
       const radius = Math.min(apparentRadius, (roomHalf - posterHalf - gap - edge) / 2,
@@ -173,8 +177,10 @@ export function mountDetailRoom(host, square) {
   function resetLook() { if (!animations.length) { targetX = targetY = 0; schedule() } }
   const observer = new ResizeObserver(layout)
   observer.observe(host)
-  host.addEventListener('pointermove', parallax)
-  host.addEventListener('pointerleave', resetLook)
+  if (!coverLayout) {
+    host.addEventListener('pointermove', parallax)
+    host.addEventListener('pointerleave', resetLook)
+  }
   layout()
   return {
     travel(pose, reverse, done, source) {

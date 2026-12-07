@@ -3,8 +3,21 @@ import { serveReadingArticles } from './reading-article.mjs'
 import { serveAlbumTracks } from './album-tracks.mjs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import { dialkit } from 'dialkit/vite'
 
 function serveCredits(server) {
+  // Resolve the HTML routes before Vite's extensionless module lookup (home.jsx and feed.jsx).
+  server.middlewares.use((request, response, next) => {
+    const url = new URL(request.url, 'http://localhost')
+    const route = /^\/(home|feed|settings|visual-research)(\/|\.html)?$/.exec(url.pathname)
+    if (!route) return next()
+    if (route[2]) {
+      response.writeHead(308, { Location: '/' + route[1] + url.search })
+      return response.end()
+    }
+    request.url = '/' + route[1] + '.html' + url.search
+    next()
+  })
   serveAlbumTracks(server)
   serveReadingArticles(server)
   const { TMDB_API_KEY } = loadEnv(server.config.mode, server.config.envDir, 'TMDB_')
@@ -35,8 +48,26 @@ function serveCredits(server) {
   })
 }
 
+// Publish only the fields the visible film library uses.
+function publicLibrary() {
+  return {
+    name: 'public-library', enforce: 'pre',
+    apply: (config, env) => env.command === 'build' && config.mode === 'cloudflare',
+    transform(source, id) {
+      if (id.endsWith('/data/books.json')) return '{"books":[]}'
+      if (id.endsWith('/data/letterboxd.json')) {
+        const { watched } = JSON.parse(source)
+        return JSON.stringify({ watched: watched.map(({ id, title, year, poster, rating, diary }) =>
+          ({ id, title, year, poster, rating, diary: diary?.map(({ watched, review, rating, url }) =>
+              review && url ? { watched, rating, reviewUrl: url } : { watched }) })) })
+      }
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), coverThumbnails(), {
+  build: { rolldownOptions: { input: ['index.html', 'home.html', 'feed.html', 'settings.html', 'visual-research.html'] } },
+  plugins: [publicLibrary(), react(), dialkit(), coverThumbnails(), {
     name: 'tmdb-credits',
     configureServer: serveCredits,
     configurePreviewServer: serveCredits,

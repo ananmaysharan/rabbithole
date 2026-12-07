@@ -12,10 +12,10 @@ const reply = body => new Response(JSON.stringify(body));
 globalThis.fetch = async input => {
   const url = new URL(input);
   if (process.env.FAIL_REQUEST) return new Response('', { status: 401 });
-  if (url.pathname.endsWith('/credits')) return reply({
+  if (url.searchParams.get('append_to_response') === 'credits') return reply({ overview: 'Movie overview', release_date: url.pathname.endsWith('/1') ? '2025-12-05' : '', credits: {
     cast: [{ id: 10 }, { id: 10 }],
     crew: [{ id: 20, job: 'Director' }, { id: 30, job: 'Co-Director' }, { id: 40, job: 'Producer' }],
-  });
+  } });
   if (url.pathname.endsWith('/external_ids')) return reply({ imdb_id: 'tt123' });
   if (url.hostname === 'query.wikidata.org') {
     if (url.searchParams.get('query').includes('?article')) return reply({ results: { bindings: [
@@ -85,6 +85,13 @@ for (const { script, file, indent, expected } of cases) {
     assert.equal(output, JSON.stringify(expected, null, indent) + '\n')
     await assert.rejects(run(process.execPath, args, { env: { ...env, FAIL_REQUEST: '1' } }))
     assert.equal(await readFile(path.join(data, file), 'utf8'), output)
-    assert.deepEqual((await readdir(data)).sort(), ['letterboxd.json', file].sort())
+    const files = ['letterboxd.json', file]
+    if (script === 'index-credits.mjs') {
+      files.push('movie-overviews.json', 'movie-release-dates.json')
+      assert.deepEqual(JSON.parse(await readFile(path.join(data, 'movie-release-dates.json'))), { 1: '2025-12-05' })
+      assert.deepEqual(JSON.parse(await readFile(path.join(data, 'movie-overviews.json'))),
+        { 1: 'Movie overview', 2: 'Movie overview' })
+    }
+    assert.deepEqual((await readdir(data)).sort(), files.sort())
   })
 }

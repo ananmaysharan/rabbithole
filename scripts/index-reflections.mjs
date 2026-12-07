@@ -1,12 +1,10 @@
 import sharp from 'sharp'
-import { createHash, randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { buildLibrary } from '../music-library.js'
+import { readFile, rename, rm } from 'node:fs/promises'
+import { applyAlbumCovers, buildLibrary } from '../music-library.js'
+import { cachedCover, cachedThumbnailNames, thumbnailName } from './cached-cover.mjs'
 
 const data = new URL('../data/', import.meta.url)
-const cache = new URL('.reflection-thumbnails/', data)
-await mkdir(cache, { recursive: true })
 async function read(name) {
   return JSON.parse(await readFile(new URL(name + '.json', data)))
 }
@@ -16,28 +14,18 @@ async function titles(category) {
   if (category === 'books') return (await read('books')).books
   if (category === 'music') {
     const { plays } = await read('music-plays')
-    return [...buildLibrary(plays, await read('music-catalog'), new Map()).albums.values()]
+    const library = buildLibrary(plays, await read('music-catalog'))
+    try { applyAlbumCovers(library, (await read('music-covers')).albums) }
+    catch (error) { if (error.code !== 'ENOENT') throw error }
+    const cached = await cachedThumbnailNames()
+    return [...library.albums.values()].filter(album => album.cover && cached.has(thumbnailName(album.cover)))
   }
   throw new Error('Expected movies, music or books')
 }
 
 async function thumbnail(item, width, height) {
   try {
-    const url = new URL(item.cover)
-    if (url.protocol !== 'https:') throw new Error('Missing artwork')
-    const key = createHash('sha256').update(url.href).digest('hex')
-    const file = new URL(key + '.webp', cache)
-    let image
-    try { image = await readFile(file) } catch (error) {
-      if (error.code !== 'ENOENT') throw error
-      const response = await fetch(url, { signal: AbortSignal.timeout(12000) })
-      if (!response.ok) throw new Error(String(response.status))
-      image = await sharp(Buffer.from(await response.arrayBuffer())).rotate()
-        .resize(320, 384, { fit: 'inside', withoutEnlargement: true }).webp().toBuffer()
-      const temporary = new URL(key + randomUUID() + '.tmp', cache)
-      await writeFile(temporary, image)
-      await rename(temporary, file)
-    }
+    const image = await cachedCover(item.cover)
     return { image: await sharp(image).resize(width, height, { fit: 'contain', background: '#eee' })
       .flatten({ background: '#eee' }).grayscale().png().toBuffer(), hasCover: true }
   } catch {

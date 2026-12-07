@@ -4,10 +4,24 @@ import { directors } from '../credits.js'
 import { writeIndex } from './library.mjs'
 
 const data = new URL('../data/', import.meta.url)
-const { watched } = JSON.parse(await readFile(new URL('letterboxd.json', data), 'utf8'))
-const ids = new Set(process.argv.slice(2))
+const albumMode = process.argv.includes('--albums')
+const ids = new Set(process.argv.slice(2).filter(arg => arg !== '--albums'))
+async function readData(name) {
+  return JSON.parse(await readFile(new URL(name + '.json', data), 'utf8'))
+}
+async function readingSubjects() {
+  if (!albumMode) return (await readData('letterboxd')).watched
+  const soundtracks = await readData('soundtracks')
+  const releases = existsSync(new URL('music-catalog.json', data)) ? (await readData('music-catalog')).releases : {}
+  const albums = new Map(Object.entries(soundtracks.albums).map(([id, album]) => [id, { id, ...album }]))
+  for (const album of Object.values(releases)) {
+    if (album && ['Album', 'EP'].includes(album.type)) albums.set(album.id, album)
+  }
+  return [...albums.values()]
+}
+const subjects = await readingSubjects()
 for (const id of ids) {
-  if (!watched.some(movie => String(movie.id) === id)) throw new Error('Unknown watched movie ID: ' + id)
+  if (!subjects.some(subject => String(subject.id) === id)) throw new Error('Unknown library ID: ' + id)
 }
 
 async function filmIdentity(movie) {
@@ -32,15 +46,15 @@ const format = {
   }
 }
 
-async function findReading(film) {
+async function findReading(identity) {
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST', signal: AbortSignal.timeout(180000),
     headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'gpt-6.2-sol', store: false, tools: [{ type: 'web_search' }], tool_choice: 'required',
       include: ['web_search_call.action.sources'], text: { format },
-      instructions: 'Choose further reading for someone who just watched this film. Search broadly for substantial interviews, profiles, criticism, oral histories or reporting with a documented connection. Follow a promising citation and check the publisher page. Return up to three distinct articles, fewer or zero if evidence is thin. Skip listings, plot summaries and routine announcements. Use exact article titles, publisher names and direct URLs found in your search. Describe what each adds in one concrete plain-text sentence. Put the source link in the url field.',
-      input: JSON.stringify(film)
+      instructions: (albumMode ? 'Choose further reading for someone who just listened to this album. Match the artist and the release. ' : 'Choose further reading for someone who just watched this film. ') + 'Search broadly for substantial interviews, profiles, criticism, oral histories or reporting with a documented connection. Follow a promising citation and check the publisher page. Return up to three distinct articles, fewer or zero if evidence is thin. Skip listings, plot summaries and routine announcements. Use exact article titles, publisher names and direct URLs found in your search. Describe what each adds in one concrete plain-text sentence. Put the source link in the url field.',
+      input: JSON.stringify(identity)
     })
   })
   if (!response.ok) {
@@ -85,12 +99,13 @@ async function findReading(film) {
   })
 }
 
-for (const movie of watched) {
-  if (ids.size && !ids.has(String(movie.id))) continue
-  const filename = 'reading/' + movie.id + '.json'
+for (const subject of subjects) {
+  if (ids.size && !ids.has(String(subject.id))) continue
+  const filename = 'reading/' + (albumMode ? 'album-' : '') + subject.id + '.json'
   if (existsSync(new URL(filename, data))) continue
-  if (!process.env.OPENAI_API_KEY) throw new Error('Set OPENAI_API_KEY in .env.local to index new films.')
-  const articles = await findReading(await filmIdentity(movie))
+  if (!process.env.OPENAI_API_KEY) throw new Error('Set OPENAI_API_KEY in .env.local to index new reading.')
+  const identity = albumMode ? { album: subject.title, artist: subject.artist, releaseGroup: subject.id } : await filmIdentity(subject)
+  const articles = await findReading(identity)
   await writeIndex(filename, articles, 2)
-  console.log(movie.title + ' — ' + articles.length + ' articles')
+  console.log(subject.title + ' — ' + articles.length + ' articles')
 }

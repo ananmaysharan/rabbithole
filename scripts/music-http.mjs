@@ -61,7 +61,13 @@ export function apiClient(headers = {}) {
         next = Math.max(next, Date.now() + 1000 * (1 + Math.max(reset, after || 0)))
       }
       if (next > Date.now()) postpone.run(next, url.hostname)
-      if (response.ok) return response.json()
+      if (response.ok) {
+        try { return await response.json() } catch (error) {
+          if (attempt >= 4 || (options?.method && options.method !== 'GET')) throw error
+          next = Date.now() + 1000 * 2 ** attempt
+          continue
+        }
+      }
       await response.body?.cancel()
       if (attempt >= 4 || (response.status !== 429 && response.status < 500)) {
         throw Object.assign(new Error(url.hostname + ' HTTP ' + response.status), { status: response.status })

@@ -24,7 +24,7 @@ body { margin: 0; font-family: sans-serif; }
   min-height: 48px;
   pointer-events: none;
 }
-#view-tabs, #back {
+#view-tabs, #back, .settings-link {
   grid-row: 1; align-self: center; isolation: isolate;
   box-sizing: border-box; height: var(--nav-control-height);
   color: #eef1f2;
@@ -36,13 +36,14 @@ body { margin: 0; font-family: sans-serif; }
   align-items: center; gap: 2px; padding: 2px;
   pointer-events: auto; border-radius: 999px;
 }
-#view-tabs, #back {
+#view-tabs, #back, .settings-link {
   border: 1px solid #b9c0c3;
   background: linear-gradient(#fff, #f2f4f4 52%, #e1e5e7);
   box-shadow: inset 0 1px 0 #fff;
 }
-#back {
-  grid-column: 1; justify-self: start;
+#back { grid-column: 1; justify-self: start; }
+.settings-link { grid-column: 3; justify-self: end; }
+#back, .settings-link {
   width: var(--nav-control-height); padding: 0;
   display: grid; place-items: center;
   appearance: none; border-radius: 50%; color: #40494e;
@@ -52,9 +53,6 @@ body { margin: 0; font-family: sans-serif; }
 #back[inert] {
   opacity: 0; visibility: hidden; pointer-events: none;
   transition-delay: 0s, 150ms;
-}
-#back.in-passage {
-  visibility: visible; opacity: var(--back-opacity); transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   #back { transition: none; }
@@ -66,8 +64,8 @@ body { margin: 0; font-family: sans-serif; }
   color: #515a5f; text-decoration: none;
 }
 #view-tabs a[aria-current="page"] { color: #1e272c; font-weight: 650; }
-#view-tabs a:hover, #back:hover { color: #12191c; }
-#view-tabs a:focus-visible, #back:focus-visible { outline: 2px solid #465863; outline-offset: 2px; }
+#view-tabs a:hover, #back:hover, .settings-link:hover { color: #12191c; }
+#view-tabs a:focus-visible, #back:focus-visible, .settings-link:focus-visible { outline: 2px solid #465863; outline-offset: 2px; }
 #view-tabs a:focus-visible { outline-offset: -3px; }
 @media (forced-colors: active) {
   #view-tabs a { background: Canvas; color: LinkText; }
@@ -171,10 +169,8 @@ body:has(#map-panel:not([hidden]) #media:not([hidden])) .page-header {
 button.grid-card { cursor: pointer; }
 .song { position: relative; }
 .music-title, .artist-link { color: inherit; font: inherit; }
-button.music-title, .artist-link { border: 0; background: none; padding: 0; text-align: inherit; cursor: pointer; }
-button.music-title::after { content: ''; position: absolute; inset: 0; }
+.artist-link { border: 0; background: none; padding: 0; text-align: inherit; cursor: pointer; }
 .artist-link { position: relative; text-decoration: underline; }
-button.music-title:hover, button.music-title:focus-visible { text-decoration: underline; }
 .song-cover { aspect-ratio: 1; margin-bottom: 8px; background: #f4f4f4; }
 .song-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .song small { display: block; margin-top: 2px; color: #555; }
@@ -230,6 +226,26 @@ body:has(#map-panel:not([hidden]) .gallery-page:not([hidden])),
   display: grid; grid-template-columns: repeat(auto-fit, var(--cover-width));
   justify-content: center; align-items: start; gap: clamp(14px, 1.54vw, 24px);
 }
+/* DialKit positions its collapsed icon absolutely. Give the whole button a hit area. */
+.dialkit-panel-inner[data-collapsed="true"] .dialkit-folder-header-top { position: absolute; inset: 0; }
+
+.cover-grid.album-wall {
+  --cover-aspect: 1;
+  width: 100%;
+  flex: none;
+  margin-inline: auto;
+  aspect-ratio: var(--columns) / var(--rows);
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: 0;
+}
+.album-wall > .gallery-cover {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--sleeve-inset);
+}
+.album-wall > .gallery-cover:focus-visible { outline-offset: -2px; z-index: 1; }
 .gallery-cover img {
   display: block;
   width: 100%;
@@ -254,6 +270,11 @@ body:has(#map-panel:not([hidden]) .gallery-page:not([hidden])),
     transform: perspective(540px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
     box-shadow: 0 3px 6px #17191b2b, 0 1px 1px #17191b26;
   }
+}
+
+.album-wall > .gallery-cover img {
+  height: 100%;
+  box-shadow: none;
 }
 
 /* Keep the poster bitmap reusable throughout the zoom. Painting a shadow or
@@ -355,6 +376,8 @@ button.source-tile { background: white; font-family: inherit; font-size: inherit
   display: grid; grid-template-rows: var(--heading-size) auto;
   row-gap: var(--heading-gap); align-items: end;
 }
+.bubble-page-body .section-workspace > .wiki-origin:has(> .publication-reader) { grid-template-rows: auto; align-self: start; }
+.bubble-page-body:has(.publication-reader) { justify-content: start; }
 .bubble-page-body .section-workspace[data-expanded] > .wiki-origin {
   margin-inline: max(0px, calc((100% - 70ch - var(--pane-gap) - min(40vw, 54ch)) / 2)) 0;
 }

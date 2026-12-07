@@ -1,0 +1,19 @@
+.detail-scene:has(.movie-backdrop) { isolation: isolate; }
+.detail-scene:not(.spatial-detail):has(.movie-backdrop) { position: relative; }
+.detail-scene:not(.spatial-detail) .movie-backdrop {
+  display: block; position: absolute; inset: 0; z-index: -1;
+}
+.detail-scene .movie-backdrop { overflow: hidden; pointer-events: none; background: var(--gallery-background); }
+.movie-backdrop-base {
+  position: absolute; inset: 0; background: var(--poster-image) center / 100% 100% no-repeat;
+}
+.movie-backdrop-base { filter: saturate(1.55); }
+.movie-backdrop:not([data-baked]) .movie-backdrop-base { inset: -12%; filter: blur(5vmax) saturate(1.55); }
+.artwork-flow { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+
+/* Glass while the shared sphere renderer is starting, or WebGL is unavailable. */
+.detail-scene:has(.movie-backdrop) .detail-bubble:has(.sphere-face:not([data-ready])),
+.detail-scene:has(.movie-backdrop) .section-pack:not(.wiki-rendered) .section-pearl {
+  background: radial-gradient(circle at 38% 26%, #ffffff85, #ffffff40 60%, #ffffff70);
+  box-shadow: inset 0 0 2px #ffffffa6;
+}
