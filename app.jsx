@@ -10,8 +10,6 @@ import { restoreMusicPage } from './music.jsx'
 import { restoreBookPage } from './books.jsx'
 import { restoreDetailPanel } from './detail.jsx'
 import { Settings } from './settings.jsx'
-import { AlbumWallControls } from './album-wall-controls.jsx'
-import { SearchBar } from './search-bar.jsx'
 import './app.css'
 
 const home = { id: 'media', label: 'Home', ariaLabel: 'Media categories' }
@@ -87,7 +85,7 @@ function FeedPanel({ active }) {
     return () => { live = false }
   }, [active, attempt])
   return <section id="feed-panel" aria-labelledby="feed-tab" tabIndex={0} ref={panel} hidden={!active}>
-    {Feed ? <Feed panel={panel} /> : failed && <>Couldn’t load the feed. <button onClick={() => { setFailed(false); setAttempt(i => i + 1) }}>Try again</button></>}
+    {Feed ? <Feed panel={panel} active={active} /> : failed && <>Couldn’t load the feed. <button onClick={() => { setFailed(false); setAttempt(i => i + 1) }}>Try again</button></>}
   </section>
 }
 
@@ -118,8 +116,8 @@ function App() {
   const open = useCallback((page, trigger) => {
     pendingFocus.current = { forward: true }
     if (trigger) trigger.dataset.destination = page.id
-    const source = page.bubbleDive ? (trigger?.matches('.wiki-shell-link') ? trigger.parentElement.querySelector('.section-pack') : trigger?.querySelector('.portrait, .article-pearl') || trigger)
-      : trigger?.closest('.gallery-cover') || trigger?.closest('.song')?.querySelector('.song-cover') || trigger?.closest('.song-cover')
+    const source = page.bubbleDive ? (trigger?.matches('.wiki-shell-link') ? trigger.parentElement.querySelector('.section-pack') : trigger?.querySelector('.portrait') || trigger)
+      : trigger?.closest('.gallery-cover')
     const origin = (page.artDetail || page.bubbleDive) && source?.getBoundingClientRect()
     const coverSrc = page.artDetail && origin && source.querySelector('img')?.currentSrc
     const artPose = page.artDetail && origin?.width ? measureArtwork(source) : null
@@ -156,16 +154,13 @@ function App() {
       return
     }
     const target = sourceFor(parent.page.id, active.page)
-    if (active.page.artDetail && !active.page.bubbleDive) {
-      const poster = target?.closest('.song')?.querySelector('.song-cover') || target
-      if (poster) {
-        setPassage({ entry: active, source: poster, returning: true })
-        return
-      }
+    if (active.page.artDetail && !active.page.bubbleDive && target) {
+      setPassage({ entry: active, source: target, returning: true })
+      return
     }
     if (active.page.zoomId) {
       // The parent can rebuild its globe while hidden or after a reload.
-      const source = target?.matches('.wiki-shell-link') ? target.parentElement.querySelector('.section-pack') : target?.querySelector('.portrait, .article-pearl') || target
+      const source = target?.matches('.wiki-shell-link') ? target.parentElement.querySelector('.section-pack') : target?.querySelector('.portrait') || target
       if (source) {
         setPassage({ entry: { ...active, source }, returning: true })
         return
@@ -249,7 +244,7 @@ function App() {
 
   useEffect(() => {
     function onKey(event) {
-      if (event.key === 'Escape' && !event.defaultPrevented && canGoBack && !event.target.closest('input, #view-tabs, .dialkit-root')) {
+      if (event.key === 'Escape' && !event.defaultPrevented && canGoBack && !event.target.closest('input, #view-tabs')) {
         event.preventDefault()
         back()
       }
@@ -270,14 +265,16 @@ function App() {
       return
     }
     const nextView = event.currentTarget.pathname
-    if (view === nextView) return
+    if (view === nextView) {
+      if (feed && history.state?.feedReader) history.back()
+      return
+    }
     history.pushState({ trail: serializeTrail(stack), fromHome: nextView === '/settings' && onMap }, '', nextView)
     setView(nextView)
     if (passage?.returning) finishBack()
     else setPassage(null)
   }
 
-  const showWallControls = onMap && !passage && (active.page.id === 'music' || active.page.id.split('/').at(-1).startsWith('artist-'))
   return <Navigation.Provider value={open}>
     <header className="page-header">
       <nav id="view-tabs" aria-label="Views">
@@ -294,7 +291,6 @@ function App() {
         <GearIcon size={18} weight="fill" aria-hidden="true" />
       </a>}
     </header>
-    <AlbumWallControls visible={showWallControls}>
       <main>
         {settings && <Settings />}
         <FeedPanel active={feed} />
@@ -325,9 +321,10 @@ function App() {
           })}</div>
         </section>
       </main>
-    </AlbumWallControls>
-    <SearchBar />
   </Navigation.Provider>
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+// The home spheres bake their lettering into textures on the first render.
+const root = createRoot(document.getElementById('root'))
+const mount = () => root.render(<App />)
+document.fonts.load('500 16px "ABC Areal"').then(mount, mount)

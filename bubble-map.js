@@ -1,32 +1,29 @@
 import { apparentSize, enterDuration, exitDuration, passageAt } from './zoom-passage.js'
-import { innerRadius, settleBubbles, stepBubbles, stepTime } from './bubble-physics.js'
-import { hierarchy, pack } from 'd3-hierarchy'
-import { Quaternion, Vector3, Vector4 } from 'three'
+import { Vector3, Vector4 } from 'three'
 import { createBubbleScene, globeDistance as cameraDistance } from './sphere-studio.js'
 
 const viewSize = 2.32
 
 // Align the HTML with the apparent centre and size of each perspective sphere.
-function projectBubble(body, shellOffset) {
+function projectBubble(body) {
   const depth = cameraDistance - body.center.z
   const tangent = depth * depth - body.radius ** 2
   const scale = cameraDistance / viewSize
-  body.x = 0.5 + scale * (body.center.x + shellOffset.x) * depth / tangent
-  body.y = 0.5 - scale * (body.center.y + shellOffset.y) * depth / tangent
+  body.x = 0.5 + scale * body.center.x * depth / tangent
+  body.y = 0.5 - scale * body.center.y * depth / tangent
   body.r = scale * body.radius / Math.sqrt(tangent)
-  body.distance = tangent + (body.center.x + shellOffset.x) ** 2 + (body.center.y + shellOffset.y) ** 2
+  body.distance = tangent + body.center.x ** 2 + body.center.y ** 2
 }
 
-function makeScene(canvas, bubbles, shellOffset) {
-  const globe = createBubbleScene(canvas, 1, true)
+function makeScene(canvas, bubbles) {
+  const globe = createBubbleScene(canvas, 1, true, false)
   if (!globe) throw new Error('Bubble renderer unavailable')
-  const { camera, group } = globe
+  const { camera } = globe
   let pixelWidth = 0, pixelHeight = 0, painted = false
   for (const bubble of bubbles) {
-    bubble.neighbors = bubbles.filter(other => other !== bubble)
     bubble.occluders = bubble.neighbors.map(() => new Vector4())
     const labelSize = Math.min(.53, .081 / bubble.radius)
-    bubble.mesh = globe.addPearl(bubble.radius, bubble.caption.textContent, null, bubble.occluders, labelSize)
+    bubble.mesh = globe.addPearl(bubble.radius, bubble.caption.textContent, null, bubble.occluders, labelSize, 400)
   }
   return {
     software: globe.software,
@@ -68,14 +65,13 @@ function makeScene(canvas, bubbles, shellOffset) {
     },
     get painted() { return painted },
     render() {
-      group.position.copy(shellOffset)
       for (const bubble of bubbles) {
         bubble.mesh.position.copy(bubble.center)
       }
       for (const bubble of bubbles) {
         bubble.neighbors.forEach(({ mesh }, i) => {
           const { x, y, z } = mesh.position
-          bubble.occluders[i].set(x + shellOffset.x - camera.position.x, y + shellOffset.y - camera.position.y, z - camera.position.z, mesh.scale.x)
+          bubble.occluders[i].set(x - camera.position.x, y - camera.position.y, z - camera.position.z, mesh.scale.x)
         })
       }
       globe.draw(pixelWidth, pixelHeight)
@@ -104,45 +100,31 @@ export function drawBubbleMap(stage, buttons, openCategory) {
   function listen(element, type, handler, capture = false) {
     element.addEventListener(type, handler, { signal: listeners.signal, capture })
   }
-  const root = hierarchy({ children: buttons.map(button => ({ key: button.dataset.page, button })) })
-    .count()
-  const bubbles = pack().size([2, 2]).padding(0.17)(root).leaves().map(({ data, x, y, r }) => {
-    const radius = r * innerRadius
-    const depth = { movies: -0.03, music: 0.03 }
-    const center = new Vector3(x - 1, 1 - y, depth[data.key] ?? 0)
-    center.clampLength(0, innerRadius - radius)
-    return { button: data.button, caption: data.button.querySelector('.bubble-caption'), center, radius, inverseMass: 1 / radius ** 3,
-      velocity: new Vector3(), previous: center.clone() }
+  // Movies and Music touch along a diagonal axis, centred on the stage.
+  const axis = new Vector3(.84, -.30, .38).normalize()
+  const layout = [
+    { center: axis.clone().multiplyScalar(-.43), radius: .48 },
+    { center: axis.clone().multiplyScalar(.48), radius: .43 },
+  ]
+  const bubbles = buttons.map((button, i) => {
+    const { center, radius } = layout[i % layout.length]
+    return { button, caption: button.querySelector('.bubble-caption'), center: center.clone(), radius }
   })
-  // Open the map with the balls already resting in the bowl.
-  settleBubbles(bubbles)
-  // View the settled pile at a slight angle so the smaller glass shells overlap
-  // in depth while their inscriptions remain individually visible.
-  const vertical = new Vector3(0, 1, 0)
-  for (const body of bubbles) body.center.applyAxisAngle(vertical, -0.18)
+  for (const body of bubbles) body.neighbors = bubbles.filter(other => other !== body)
   const viewport = stage.parentElement
   const canvas = viewport.querySelector('.bubble-scene')
   const labels = stage.querySelector('.bubble-labels')
   const ctx = labels.getContext('2d')
-  const shellOffset = new Vector3()
-  const shellTarget = new Vector3()
-  const shellVelocity = new Vector3()
-  const springForce = new Vector3()
   let scene
   try {
-    scene = makeScene(canvas, bubbles, shellOffset)
+    scene = makeScene(canvas, bubbles)
     stage.classList.add('bubble-rendered')
   } catch {
     stage.classList.add('bubble-fallback')
   }
   let native = !!ctx?.drawElementImage && !!labels.updateElementGeometry && !!labels.requestPaint
   let width = 0, frame = 0
-  let drag = null, moving = false, quiet = 0, lastFrame = 0, accumulator = 0
-  const target = new Vector3()
-  const rotation = new Quaternion()
-  const spin = new Vector3()
-  const rotationAxis = new Vector3()
-  let turn = null
+  let drag = null
   let inPassage = false
   function overlay() {
     native = false
@@ -173,37 +155,14 @@ export function drawBubbleMap(stage, buttons, openCategory) {
       for (const { button, x, y, r } of backToFront) ctx.drawElementImage(button, (x - r) * width, (y - r) * width, 2 * r * width, 2 * r * width)
     } catch { overlay(); positionLabels() }
   }
-  function draw(now) {
+  function draw() {
     frame = 0
-    if (inPassage) return
-    if (!width || !stage.getClientRects().length) { lastFrame = 0; return }
-    const needsRender = moving || !scene?.painted
-    if (moving) {
-      accumulator += lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : stepTime
-      while (accumulator >= stepTime) {
-        if (!turn || now - turn.time > 40) spin.multiplyScalar(Math.exp(-(turn ? 32 : 2.7) * stepTime))
-        if (spin.lengthSq() < 0.002 ** 2) spin.set(0, 0, 0)
-        springForce.subVectors(shellTarget, shellOffset).multiplyScalar(360)
-        shellVelocity.addScaledVector(springForce, stepTime).multiplyScalar(Math.exp(-26 * stepTime))
-        shellOffset.addScaledVector(shellVelocity, stepTime)
-        const speed = stepBubbles(bubbles, drag?.active ? drag.body : null, target, spin.lengthSq() ? spin : null)
-        quiet = speed < 0.006 ? quiet + 1 : 0
-        accumulator -= stepTime
-      }
-      const springAtRest = shellOffset.distanceToSquared(shellTarget) < 1e-8 && shellVelocity.lengthSq() < 1e-6
-      if (springAtRest) {
-        shellOffset.copy(shellTarget)
-        shellVelocity.set(0, 0, 0)
-      }
-      moving = !springAtRest || !!drag?.active || !!turn || spin.lengthSq() > 0 || quiet < 24
-    }
-    lastFrame = moving ? now : 0
-    if (needsRender) scene?.render()
-    for (const bubble of bubbles) projectBubble(bubble, shellOffset)
+    if (inPassage || !width || !stage.getClientRects().length) return
+    scene?.render()
+    for (const bubble of bubbles) projectBubble(bubble)
     backToFront.sort((a, b) => b.distance - a.distance)
     positionLabels()
     if (native) labels.requestPaint()
-    if (moving) schedule()
   }
   function schedule() {
     if (!listeners.signal.aborted && !frame) frame = requestAnimationFrame(draw)
@@ -216,51 +175,6 @@ export function drawBubbleMap(stage, buttons, openCategory) {
     if (native) labels.width = labels.height = Math.round(width * dpr)
     schedule()
   }
-  function trackball(event) {
-    const box = stage.getBoundingClientRect()
-    const radius = width * cameraDistance / (viewSize * Math.sqrt(cameraDistance ** 2 - 1))
-    const x = (event.clientX - box.left - width / 2 - shellOffset.x * width / viewSize) / radius
-    const y = (box.top + width / 2 - event.clientY - shellOffset.y * width / viewSize) / radius
-    return new Vector3(x, y, Math.sqrt(Math.max(0, 1 - x*x - y*y))).normalize()
-  }
-  listen(stage, 'pointerdown', event => {
-    if (turn || drag || event.button !== 0 || !event.isPrimary || event.target.closest('.category')) return
-    const point = trackball(event)
-    if (point.z <= 0) return
-    turn = { id: event.pointerId, point, time: performance.now(),
-      startX: event.clientX, startY: event.clientY, origin: shellOffset.clone() }
-    shellTarget.copy(shellOffset)
-    spin.set(0, 0, 0)
-    stage.setPointerCapture(event.pointerId)
-    stage.classList.add('turning')
-    moving = true
-    schedule()
-  })
-  listen(stage, 'pointermove', event => {
-    if (turn?.id !== event.pointerId) return
-    const point = trackball(event)
-    // Resist long pulls smoothly, with a maximum travel of 12% of the orb radius.
-    const dx = (event.clientX - turn.startX) * viewSize / width
-    const dy = (turn.startY - event.clientY) * viewSize / width
-    shellTarget.set(dx, dy, 0).multiplyScalar(0.12 / (0.30 + Math.hypot(dx, dy)))
-    shellTarget.add(turn.origin).clampLength(0, 0.12)
-    const now = performance.now()
-    rotation.setFromUnitVectors(turn.point, point)
-    rotationAxis.set(rotation.x, rotation.y, rotation.z)
-    const angle = 2 * Math.atan2(rotationAxis.length(), rotation.w)
-    spin.copy(rotationAxis.normalize()).multiplyScalar(Math.min(6, angle / Math.max(0.012, (now - turn.time) / 1000)))
-    turn.point = point
-    turn.time = now
-  })
-  function releaseShell(event) {
-    if (turn?.id !== event.pointerId) return
-    if (performance.now() - turn.time > 90 || event.type === 'pointercancel') spin.set(0, 0, 0)
-    turn = null
-    shellTarget.set(0, 0, 0)
-    stage.classList.remove('turning')
-  }
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(stage, type, releaseShell)
-
   let flight = null
 
   function clearFlight() {
@@ -277,7 +191,6 @@ export function drawBubbleMap(stage, buttons, openCategory) {
     }
     flight = null
     inPassage = false
-    lastFrame = 0
     schedule()
   }
 
@@ -293,7 +206,7 @@ export function drawBubbleMap(stage, buttons, openCategory) {
     if (!flight) {
       resize()
       inPassage = true
-      flight = { body, gallery, center: body.center.clone().add(shellOffset), progress: returning ? 1 : 0 }
+      flight = { body, gallery, center: body.center.clone(), progress: returning ? 1 : 0 }
       gallery.classList.add('in-passage')
       if (scene.software) {
         const start = scene.enter(body, flight.center, 0, 0)
@@ -336,14 +249,20 @@ export function drawBubbleMap(stage, buttons, openCategory) {
     flight.frame = requestAnimationFrame(advance)
   }
 
+  const verticalAxis = new Vector3(0, 1, 0)
+  const radiansPerPixel = Math.PI / 900
   let suppressClick = null
   for (const body of bubbles) {
     const button = body.button
     listen(button, 'pointerdown', event => {
-      if (turn || drag || event.button !== 0 || !event.isPrimary) return
+      if (drag || event.button !== 0 || !event.isPrimary) return
       suppressClick = null
+      // Tilt in the grabbed bubble’s meridian so a vertical drag changes its height.
+      const tiltAxis = new Vector3(body.center.z, 0, -body.center.x)
+      if (tiltAxis.lengthSq() < 1e-8) tiltAxis.set(1, 0, 0)
       drag = { body, id: event.pointerId, startX: event.clientX, startY: event.clientY,
-        origin: body.center.clone(), shellOrigin: shellOffset.clone(), active: false }
+        tiltAxis: tiltAxis.normalize(), yawDirection: body.center.z < 0 ? -1 : 1,
+        centers: bubbles.map(other => other.center.clone()), active: false }
       button.setPointerCapture(event.pointerId)
     })
     listen(button, 'pointermove', event => {
@@ -352,16 +271,13 @@ export function drawBubbleMap(stage, buttons, openCategory) {
       if (!drag.active && Math.hypot(dx, dy) < 5) return
       drag.active = true
       button.classList.add('dragging')
-      const units = viewSize / width
-      const origin = drag.origin
-      const z = origin.z + dy * units * 0.65
-      const depthRatio = (cameraDistance - z) / (cameraDistance - origin.z)
-      const lateral = units * (cameraDistance - z) / cameraDistance
-      target.set((origin.x + drag.shellOrigin.x) * depthRatio + dx * lateral - shellOffset.x,
-        (origin.y + drag.shellOrigin.y) * depthRatio - dy * lateral - shellOffset.y, z)
-      target.clampLength(0, innerRadius - body.radius)
-      moving = true
-      quiet = 0
+      const tilt = dy * radiansPerPixel
+      const yaw = dx * radiansPerPixel * drag.yawDirection
+      bubbles.forEach((other, i) => {
+        other.center.copy(drag.centers[i])
+          .applyAxisAngle(drag.tiltAxis, tilt)
+          .applyAxisAngle(verticalAxis, yaw)
+      })
       schedule()
     })
     function release(event) {
@@ -393,7 +309,7 @@ export function drawBubbleMap(stage, buttons, openCategory) {
     labels.onpaint = null
     labels.hidden = false
     for (const button of buttons) labels.append(button)
-    stage.classList.remove('bubble-rendered', 'bubble-fallback', 'turning')
+    stage.classList.remove('bubble-rendered', 'bubble-fallback')
     scene?.dispose()
   } }
 }

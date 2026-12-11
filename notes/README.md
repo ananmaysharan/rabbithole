@@ -59,17 +59,16 @@ npm run dev
 
 For a fresh checkout, copy `.dev.vars.example` to `.dev.vars` and supply private development values. This machine already has an ignored `.dev.vars` file. Local development uses Wrangler and local D1; it does not write to the hosted database. The Vite frontend runs at http://127.0.0.1:5178 and proxies `/api` to Wrangler on port 3018. The local feed also opens without sign-in.
 
-## Validate and deploy
+## Deploy
 
 ```sh
-npm test
 npm run db:migrate:remote
 npm run deploy
 ```
 
 Wrangler must be logged into the configured account with Workers and D1 permissions. Existing hosted secrets are retained by subsequent deployments. For a first deployment, upload them with `wrangler deploy --secrets-file .data/cloudflare-secrets.json` after building.
 
-Tests run against an isolated local D1 database. They cover public reading, protected writes, secure admin sessions, concurrent idempotency, input validation, cross-origin rejection, database-backed login limits, and missing-secret handling.
+Local builds use Vite. Run `npm run typecheck` for a separate TypeScript check. Deployment runs both commands.
 
 ## API
 

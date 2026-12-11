@@ -7,6 +7,7 @@ import { Music } from './music.jsx'
 export const categories = [
   moviesPage,
   { id: 'music', label: 'Music', content: <Music /> },
+  // Books is hidden for now; its pages (books.jsx) are kept for when it comes back.
 ]
 
 export function Home({ passage, finishEntry, finishBack }) {

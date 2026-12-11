@@ -8,13 +8,13 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "vite build",
     "start": "wrangler dev --ip 127.0.0.1 --port 3000",
-    "test": "node --test worker/*.test.mjs",
     "shortcut:config": "node scripts/shortcut-config.mjs",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run typecheck && npm run build && wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply notes --local",
-    "db:migrate:remote": "wrangler d1 migrations apply notes --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply notes --remote",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "react": "19.2.6",

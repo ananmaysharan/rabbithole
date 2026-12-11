@@ -66,6 +66,12 @@ function SharedCoverArtwork({ art, navigation }) {
   </>
 }
 
+// The poster's flight between the movie wall and a film page.
+const movieFlight = {
+  durationMs: 690, burstMs: 210, zoomIn: 1.35, bend: 0.45,
+  outwardTravel: 0.85, blurPx: 9, smear: 0.95, posterEase: 0.75,
+}
+
 export function DetailScene({ title, art, square, context, coverLayout, overview, byline, metadata, inlineContent, asideContent, children }) {
   const bubbles = Children.toArray(children)
   const split = Math.ceil(bubbles.length / 2)
@@ -74,12 +80,18 @@ export function DetailScene({ title, art, square, context, coverLayout, overview
   const navigation = useContext(DetailNavigation)
   const selectedPanel = useContext(SelectedPanel)
   const active = navigation?.active && !selectedPanel
+  const passage = navigation?.passage
+  const [openedMovie, setOpenedMovie] = useState(null)
+  const fromMovieWall = navigation?.parentId === 'movies'
+  const showDetail = !fromMovieWall || openedMovie === art || !passage
+  useEffect(() => {
+    if (fromMovieWall && active && !passage) setOpenedMovie(art)
+  }, [fromMovieWall, active, passage, art])
   useLayoutEffect(() => {
     if (!active) return
     room.current = mountDetailRoom(host.current, square)
     return () => { room.current?.dispose(); room.current = null }
   }, [active, art, square, bubbles.length])
-  const passage = navigation?.passage
   const finish = passage?.returning ? navigation.finishBack : navigation?.finishEntry
   useLayoutEffect(() => {
     if (!passage || passage.entry.page.bubbleDive || passage.entry !== navigation?.entry) return
@@ -95,12 +107,12 @@ export function DetailScene({ title, art, square, context, coverLayout, overview
     }
     const target = returning && source?.isConnected ? measureArtwork(source) : entry.artPose
     if (!target?.rect.width) { finish(); return }
-    room.current.travel(target, returning, finish, source)
+    room.current.travel(target, returning, finish, source, movieFlight)
   }, [passage, finish, navigation?.entry])
   if (selectedPanel) return <>{byline}{children}</>
-  return <article className={coverLayout ? "detail-scene cover-detail" : "detail-scene"} data-square-cover={square || undefined} ref={host}>
+  return <article className={coverLayout ? 'detail-scene cover-detail' : 'detail-scene'} data-movie-ready={fromMovieWall && showDetail || undefined} data-square-cover={square || undefined} ref={host}>
     <div className="detail-interior">
-      {coverLayout && art ? <MovieBackdrop poster={art} active={active} /> : <div className="detail-background" aria-hidden="true" />}
+      {coverLayout && art ? <MovieBackdrop poster={art} active={active && showDetail} /> : <div className="detail-background" aria-hidden="true" />}
       {coverLayout && <div className="cover-intro">
         <div className="cover-copy">
           <Heading>{title}</Heading>
@@ -112,11 +124,11 @@ export function DetailScene({ title, art, square, context, coverLayout, overview
         {square && overview && <AlbumOverview text={overview} />}
       </div>}
       <div className="detail-world" data-has-aside={asideContent ? true : undefined}>
-        {asideContent}
+        {showDetail && asideContent}
         <div className="detail-options">
           {inlineContent}
-          <div className="detail-orbit orbit-left">{bubbles.slice(0, split)}</div>
-          <div className="detail-orbit orbit-right">{bubbles.slice(split)}</div>
+          <div className="detail-orbit orbit-left">{showDetail && bubbles.slice(0, split)}</div>
+          <div className="detail-orbit orbit-right">{showDetail && bubbles.slice(split)}</div>
         </div>
       </div>
     </div>

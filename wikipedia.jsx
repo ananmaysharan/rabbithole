@@ -91,7 +91,7 @@ function useArticle(url) {
 }
 
 // Convert only the readable parts of the external article into React elements.
-function readableNode(node, base, key) {
+function readableNode(node, base, key, renderLink) {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent
   if (node.nodeType !== Node.ELEMENT_NODE || node.matches(omitted)) return null
   let tag = Fragment
@@ -111,7 +111,9 @@ function readableNode(node, base, key) {
     props['data-wiki-anchor'] = node.id
   }
   if (tag === 'br') return createElement(tag, props)
-  return createElement(tag, props, Array.from(node.childNodes, (child, i) => readableNode(child, base, i)))
+  const children = Array.from(node.childNodes, (child, i) => readableNode(child, base, i, renderLink))
+  if (tag === 'a' && renderLink) return renderLink(props.href, children, key)
+  return createElement(tag, props, children)
 }
 
 function SectionText({ section, url, depth }) {
@@ -123,7 +125,7 @@ function SectionText({ section, url, depth }) {
   </>
 }
 
-async function fetchPublication(endpoint, signal) {
+export async function fetchPublication(endpoint, signal) {
   const response = await fetch(endpoint, { signal })
   if (!response.ok) throw new Error('Article unavailable')
   const page = await response.json()
@@ -139,19 +141,30 @@ export function PublicationText({ publication }) {
   const { article, endpoint } = publication
   const resource = useResource(fetchPublication, endpoint)
   const page = resource.data
+  if (page?.nodes || page?.pdf) return <PublicationBody article={article} page={page} />
   const preview = page?.preview || article.description.replace(/\s*\(\[.*?\]\(https?:.*$/, '')
   return <>
     <p><a href={article.url} target="_blank" rel="noopener noreferrer" data-publisher-original>{article.publisher}</a></p>
-    {page?.nodes ? <>{page.byline && <p>{page.byline}</p>}
-      {page.nodes.map((node, i) => readableNode(node, article.url, i))}</>
-      : page?.pdf ? <iframe className="reading-pdf" title={article.title} src={page.pdf} />
-      : !page && !resource.error ? <p role="status">Loading article…</p>
+    {!page && !resource.error ? <p role="status">Loading article…</p>
       : <>{preview && <p>{preview}</p>}
         <p>Continue reading on <a href={article.url} target="_blank" rel="noopener noreferrer" data-publisher-original>{article.publisher}</a>.</p></>}
   </>
 }
 
-function WikipediaText({ href, reader }) {
+export function PublicationBody({ article, page }) {
+  return <>
+    <p><a href={article.url} target="_blank" rel="noopener noreferrer" data-publisher-original>{article.publisher}</a></p>
+    {page.byline && <p>{page.byline}</p>}
+    <PublicationContent article={article} page={page} />
+  </>
+}
+
+export function PublicationContent({ article, page, renderLink }) {
+  return page.pdf ? <iframe className="reading-pdf" title={article.title} src={page.pdf} /> :
+    page.nodes.map((node, i) => readableNode(node, article.url, i, renderLink))
+}
+
+export function WikipediaText({ href, reader }) {
   const url = new URL(href)
   const resource = useResource(fetchSections, href)
   useLayoutEffect(() => {
@@ -328,6 +341,17 @@ function SectionGlobe({ packed, url, onSelect, expanded = false }) {
         <span className="section-inscription">{section.title}</span>
       </button>)}
   </span>
+}
+
+// A small white Wikipedia "W" that opens the article's sections, in place of the section globe.
+export function WikipediaMark({ movie, url }) {
+  const open = useOpenPage()
+  const article = useArticle(url)
+  return <button type="button" className="wikipedia-mark" aria-label="Wikipedia" title="Wikipedia"
+    onClick={event => {
+      resetGlobeView(article.packed)
+      open(wikiPage(movie, url), event.currentTarget)
+    }}>W</button>
 }
 
 export function WikipediaBubble({ movie, url }) {

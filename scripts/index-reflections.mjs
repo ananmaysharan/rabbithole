@@ -30,7 +30,7 @@ async function thumbnail(item, width, height) {
       .flatten({ background: '#eee' }).grayscale().png().toBuffer(), hasCover: true }
   } catch {
     const title = String(item.title).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])
-    const card = '<svg width="240" height="300" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="300" fill="#d3d3d3"/><text x="120" y="152" text-anchor="middle" font-family="sans-serif" font-size="19" textLength="205" lengthAdjust="spacingAndGlyphs">' + title + '</text></svg>'
+    const card = '<svg width="240" height="300" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="300" fill="#d3d3d3"/><text x="120" y="152" text-anchor="middle" font-family="ABC Areal Superfamily Variable, sans-serif" font-size="19" textLength="205" lengthAdjust="spacingAndGlyphs">' + title + '</text></svg>'
     return { image: await sharp(Buffer.from(card)).resize(width, height, { fit: 'fill' }).png().toBuffer(), hasCover: false }
   }
 }

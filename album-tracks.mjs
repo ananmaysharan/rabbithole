@@ -1,10 +1,13 @@
+import { pathToFileURL } from 'node:url'
 import { tracksFromRelease } from './tracks-from-release.mjs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { apiClient, saveJson } from './scripts/music-http.mjs'
 
 const tracksByRelease = new Map()
 const get = apiClient()
-const folder = new URL('./data/tracklists/', import.meta.url)
+// The desktop app keeps tracklists in its own data folder; development keeps them in the repo.
+const folder = process.env.RABBITHOLE_CACHE ? pathToFileURL(process.env.RABBITHOLE_CACHE + '/tracklists/')
+  : new URL('./data/tracklists/', import.meta.url)
 const trackFile = id => new URL(encodeURIComponent(id) + '.json', folder)
 
 export async function loadTracks(id, getRelease = get) {

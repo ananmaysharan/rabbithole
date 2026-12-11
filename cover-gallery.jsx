@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ratingSpan, tileAlbums, wallDefaults } from './album-wall.js'
 
 import { createPortal } from 'react-dom'
 import { CoverArtwork } from './cover-artwork.jsx'
@@ -38,7 +39,7 @@ export function CoverCard({ src, label, title, pageId, onClick, style, sharedPos
 }
 
 // Lay out each item once. Only the column transforms change when the wall resizes.
-export function CoverGallery({ items, Card, aspect = 2 / 3, children }) {
+export function CoverGallery({ items, Card, aspect = 2 / 3, gutter, curved = false, children }) {
   const wall = useRef(null)
   const [columns, setColumns] = useState([])
   const drag = useRef(null)
@@ -62,6 +63,7 @@ export function CoverGallery({ items, Card, aspect = 2 / 3, children }) {
           img.decode().catch(() => {})
         }
       }
+      if (!curved) return
       const radius = width / .78
       setColumns(tracks.map((_, column) => {
         const offset = (column - (tracks.length - 1) / 2) * step
@@ -75,7 +77,7 @@ export function CoverGallery({ items, Card, aspect = 2 / 3, children }) {
     const observer = new ResizeObserver(measure)
     observer.observe(grid)
     return () => observer.disconnect()
-  }, [items.length, aspect])
+  }, [items.length, aspect, gutter, curved])
 
   function pointerDown(event) {
     if (!event.isPrimary || event.button !== 0) return
@@ -101,8 +103,36 @@ export function CoverGallery({ items, Card, aspect = 2 / 3, children }) {
     onClickCapture={event => {
       if (event.detail && dragged.current) event.stopPropagation()
       dragged.current = false
-    }} style={{ '--cover-aspect': aspect }}>
+    }} style={{ '--cover-aspect': aspect, '--gallery-gutter': gutter == null ? undefined : gutter + 'px' }}>
     {children || <div className="cover-grid" ref={wall}>{items.map((item, index) =>
-      <Card key={item.id} item={item} style={columns[index % columns.length]} />)}</div>}
+      <Card key={item.id} item={item} style={curved ? columns[index % columns.length] : undefined} />)}</div>}
+  </div>
+}
+
+// The skyline wall: covers packed edge to edge, each sized by how much you liked it. Posters
+// (films, books) go by your rating, unrated ones keep the default size; albums pass playSpan.
+export function PosterWall({ items, Card, spanOf = ratingSpan, cellWidth = 170, className = 'poster-wall', id }) {
+  const wall = useRef(null)
+  const [columns, setColumns] = useState(4)
+  useLayoutEffect(() => {
+    const grid = wall.current
+    function measure() {
+      if (grid.clientWidth) setColumns(4 * Math.max(1, Math.round(grid.clientWidth / 235)))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [])
+  const layout = useMemo(() => tileAlbums(items, Math.max(4, columns + wallDefaults.extraColumns), wallDefaults, spanOf), [items, columns, spanOf])
+  // A short list stays at a sensible size instead of filling the width.
+  return <div ref={wall} id={id} className={'cover-grid album-wall ' + className}
+    style={{ '--columns': layout.columns, '--rows': layout.rows, '--sleeve-inset': wallDefaults.gutter / 2 + 'px', maxWidth: items.length * cellWidth }}>
+    {items.map((item, i) => {
+      const { x, y, size } = layout.tiles[i]
+      return <Card key={item.id} item={item} style={{
+        gridColumn: (x + 1) + ' / span ' + size, gridRow: (y + 1) + ' / span ' + size,
+      }} />
+    })}
   </div>
 }

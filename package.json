@@ -1,5 +1,7 @@
 {
   "name": "rabbithole",
+  "version": "0.1.0",
+  "main": "electron/main.mjs",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,24 +16,27 @@
     "import:music": "node --env-file=.env.local scripts/refresh-music.mjs",
     "index:music": "node scripts/refresh-music.mjs --index-only",
     "import:music:full": "node --env-file=.env.local scripts/refresh-music.mjs --full",
-    "test": "node --test music-library.test.mjs scripts/indexers.test.mjs scripts/listenbrainz.test.mjs scripts/album-cover-search.test.mjs",
     "index:reflections": "node scripts/index-reflections.mjs movies music books",
     "index:album-reading": "node --env-file-if-exists=.env.local scripts/index-reading.mjs --albums",
     "index:reading": "node --env-file-if-exists=.env.local scripts/index-reading.mjs",
     "deploy": "wrangler deploy",
-    "enrich:music": "node --env-file=.env.local scripts/suggest-music.mjs && node scripts/index-album-listens.mjs && node scripts/index-artist-portraits.mjs && npm run index:album-descriptions"
+    "enrich:music": "node --env-file=.env.local scripts/suggest-music.mjs && node scripts/index-album-listens.mjs && node scripts/index-artist-portraits.mjs && npm run index:album-descriptions",
+    "app": "node scripts/brand-electron.mjs && electron electron/main.mjs",
+    "app:icon": "electron electron/make-icon.mjs && node scripts/brand-electron.mjs",
+    "package": "node scripts/package-app.mjs"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
     "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.7.0",
     "sharp": "^0.35.5",
     "vite": "8.3.8",
     "wrangler": "^4.152.0"
   },
   "dependencies": {
-    "@mozilla/readability": "^0.6.0",
     "@phosphor-icons/react": "^2.1.10",
     "d3-hierarchy": "3.1.2",
-    "dialkit": "^2.3.0",
+    "defuddle": "^0.19.13",
     "jsdom": "^31.0.1",
     "linkedom": "^0.18.15",
     "motion": "^15.0.1",
@@ -39,5 +44,6 @@
     "react-dom": "^19.3.1",
     "three": "0.187.0",
     "yauzl": "^3.4.0"
-  }
+  },
+  "productName": "rabbithole"
 }

@@ -1,0 +1,17 @@
+@font-face {
+  font-family: "ABC Areal";
+  src: local("ABCArealSuperfamilyVariable-Regular"), url("./ABCArealSuperfamilyVariable.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+
+/* Areal has no true italic, only a slant axis. Plain `italic` maps to the
+   steepest 12deg slant, so ask for a gentler one and never fake a slant. */
+:where(em, i, cite, var, dfn, address) { font-style: oblique 7deg; }
+:root { font-synthesis-style: none; }
+
+:root {
+  --app-font: "ABC Areal", "ABC Areal Superfamily Variable", sans-serif;
+  font-family: var(--app-font);
+}

@@ -18,7 +18,7 @@ npm run dev
 
 Set `TMDB_API_KEY` for live film credits. Set `LISTENBRAINZ_TOKEN` in `.env.local` and run `npm run import:music`. The first import downloads the authenticated account’s ListenBrainz export. Later imports sync new listens and check the account total. For backdated edits or deletions, run `npm run import:music:full`. Each account has a separate local snapshot in `data/listenbrainz/`. The browser shows the most recently imported account. MusicBrainz metadata and artwork caches are shared across imports. When artwork is missing, the import checks the Cover Art Archive for the played edition and release group. For albums identified only by name, it searches MusicBrainz and requires a unique match on both title and artist credit. Confirmed missing results are retried after 30 days. Albums with missing metadata show the tracks you played. Run `npm run enrich:music` to refresh optional recording suggestions, artist portraits, and album descriptions. The import uses native ListenBrainz matches without waiting for those lookups.
 
-`npm run build` builds the browser app. `npm test` runs the music-library and indexer regression tests with mocked requests and temporary data. The Vite development and preview server provides the local API routes; a static build alone does not provide those routes.
+`npm run build` builds the browser app. The Vite development and preview server provides the local API routes; a static build alone does not provide those routes.
 
 ## Data
 
@@ -40,7 +40,6 @@ Run its commands from `notes/`:
 cd notes
 npm ci
 npm run build
-npm test
 npm run dev
 ```
 

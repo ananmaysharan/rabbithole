@@ -1,5 +1,5 @@
 import { DetailBubble, DetailScene } from './detail.jsx'
-import { CoverCard, CoverGallery } from './cover-gallery.jsx'
+import { CoverCard, CoverGallery, PosterWall } from './cover-gallery.jsx'
 import { useOpenPage } from './ui.jsx'
 const files = import.meta.glob('./data/books.json', { eager: true, import: 'default' })
 const books = files['./data/books.json']?.books || []
@@ -32,7 +32,8 @@ function BookCard({ item: book, style }) {
 }
 
 export function Books() {
-  return books.length ? <CoverGallery items={books} Card={BookCard} /> : <p className="gallery-empty">No books imported yet.</p>
+  return books.length ? <CoverGallery items={books} aspect={2 / 3}><PosterWall items={books} Card={BookCard} /></CoverGallery>
+    : <p className="gallery-empty">No books imported yet.</p>
 }
 
 function Book({ book }) {

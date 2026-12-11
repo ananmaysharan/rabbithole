@@ -62,7 +62,7 @@ const blurShader = `
 const blurRadii = [5, 10, 20, 10, 40, 20, 80, 40]
 const frameInterval = 1000 / 15
 
-export function ArtworkFlow({ src }) {
+export function ArtworkFlow({ src, speed = 1 }) {
   const ref = useRef(null)
   useEffect(() => {
     const canvas = ref.current
@@ -97,7 +97,7 @@ export function ArtworkFlow({ src }) {
         return
       }
       // Album and track backdrops sample the same motion phase during a dive.
-      const seconds = motion.matches ? 0 : performance.now() / 1000
+      const seconds = motion.matches ? 0 : performance.now() * speed / 1000
       angles.set(.09, -.24, -.18, .12).multiplyScalar(seconds)
       orbitOne.set(Math.cos(angles.z * .75), Math.sin(angles.z * .75)).multiplyScalar(viewport.x / 4)
       orbitTwo.set(Math.cos(angles.w * .75), Math.sin(angles.w * .75)).multiplyScalar(viewport.x / 4)
@@ -115,7 +115,7 @@ export function ArtworkFlow({ src }) {
         renderer.setRenderTarget(last ? null : targets[(i + 1) % 2])
         renderer.render(scene, camera)
       }
-      canvas.style.visibility = 'visible'
+      if (!canvas.hasAttribute('data-ready')) canvas.setAttribute('data-ready', '')
       if (!motion.matches) timer = setTimeout(draw, frameInterval)
     }
 
@@ -137,12 +137,17 @@ export function ArtworkFlow({ src }) {
     observer.observe(canvas)
     motion.addEventListener('change', draw)
     document.addEventListener('visibilitychange', draw)
-    const lost = () => { clearTimeout(timer); canvas.style.visibility = 'hidden' }
+    const lost = () => { clearTimeout(timer); canvas.removeAttribute('data-ready') }
     canvas.addEventListener('webglcontextlost', lost)
     canvas.addEventListener('webglcontextrestored', draw)
     const image = new Image()
     image.crossOrigin = 'anonymous'
-    image.onload = () => { cover.image = image; cover.needsUpdate = true; loaded = true; draw() }
+    image.onload = () => {
+      cover.image = image
+      cover.needsUpdate = true
+      loaded = true
+      draw()
+    }
     image.src = src
     return () => {
       clearTimeout(timer)
@@ -153,12 +158,12 @@ export function ArtworkFlow({ src }) {
       document.removeEventListener('visibilitychange', draw)
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', draw)
-      canvas.style.visibility = 'hidden'
+      canvas.removeAttribute('data-ready')
       quad.geometry.dispose(); artwork.dispose(); blur.dispose(); cover.dispose()
       for (const target of targets) target.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
     }
-  }, [src])
+  }, [src, speed])
   return <canvas ref={ref} className="artwork-flow" />
 }

@@ -37,27 +37,7 @@ function finishSlots(heights, { rows, pairs }) {
   return slots.sort((a, b) => b.y - a.y || b.x - a.x)
 }
 
-export const wallControls = {
-  packing: { type: 'select', default: 'best', options: [
-    { value: 'best', label: 'Best-fit skyline' },
-    { value: 'first', label: 'First-ledge skyline' },
-  ] },
-  maxSpan: [4, 2, 6, 1],
-  extraColumns: [1, -4, 12, 1],
-  playWeight: [1, 0.25, 2, 0.25],
-  lookAhead: [16, 1, 40, 1],
-  gutter: [8, 0, 18, 1],
-  reset: { type: 'action', label: 'Reset to defaults' },
-}
-
-export const wallDefaults = {
-  packing: wallControls.packing.default,
-  maxSpan: wallControls.maxSpan[0],
-  extraColumns: wallControls.extraColumns[0],
-  playWeight: wallControls.playWeight[0],
-  lookAhead: wallControls.lookAhead[0],
-  gutter: wallControls.gutter[0],
-}
+export const wallDefaults = { packing: 'best', maxSpan: 4, extraColumns: 1, playWeight: 1, lookAhead: 16, gutter: 8 }
 
 function closestAlbum(pending, sizes, span, lookAhead) {
   let cost = Infinity, index = 0
@@ -101,11 +81,14 @@ function chooseTile(heights, pending, sizes, remaining, placed, { packing, maxSp
   return best
 }
 
-export function tileAlbums(albums, targetColumns, settings = wallDefaults) {
+export const playSpan = ({ plays }, { playWeight }) => 1 + Math.floor(playWeight * Math.log2(Math.max(1, plays || 1)))
+// Unrated films keep the default size. From 3½ stars up, each extra star adds a span.
+export const ratingSpan = ({ rating }, { playWeight }) => rating ? 1 + Math.floor(playWeight * (rating - 3)) : 1
+
+export function tileAlbums(albums, targetColumns, settings = wallDefaults, spanOf = playSpan) {
   if (!albums.length) return { columns: 1, rows: 0, tiles: [] }
-  const { maxSpan, playWeight, lookAhead } = settings
-  const sizes = albums.map(({ plays }) =>
-    Math.min(maxSpan, 1 + Math.floor(playWeight * Math.log2(Math.max(1, plays || 1)))))
+  const { maxSpan, lookAhead } = settings
+  const sizes = albums.map(item => Math.max(1, Math.min(maxSpan, spanOf(item, settings))))
   const area = sizes.reduce((sum, size) => sum + size * size, 0)
   let columns = Math.min(albums.length, Math.max(1, targetColumns), Math.ceil(Math.sqrt(area * 1.6)))
   // A width coprime to three can accommodate any remainder at the bottom.

@@ -1,6 +1,6 @@
 import { parseHTML } from 'linkedom/worker'
 import library from './library.generated.json'
-import { readPage } from '../read-publisher.mjs'
+import { linkFromKey, readPage } from '../read-publisher.mjs'
 import { tracksFromRelease } from '../tracks-from-release.mjs'
 
 const releases = new Set(library.releases)
@@ -47,10 +47,14 @@ async function api(url, env) {
     if (asset.ok) return asset
     return env.TRACKLISTS.getByName('musicbrainz').fetch(url)
   }
-  if (section === 'reading' && /^\d+$/.test(index)) {
-    const indexByOwner = id.startsWith('album-') ? library.albumReading : library.films
-    if (!Object.hasOwn(indexByOwner, id)) return notFound()
-    const href = indexByOwner[id][Number(index)]
+  const link = section === 'reading-link' && index === undefined && linkFromKey(id)
+  if (link || section === 'reading' && /^\d+$/.test(index)) {
+    let href = link
+    if (!href) {
+      const indexByOwner = id.startsWith('album-') ? library.albumReading : library.films
+      if (!Object.hasOwn(indexByOwner, id)) return notFound()
+      href = indexByOwner[id][Number(index)]
+    }
     if (!href) return notFound()
     const page = await readPage(href, (bytes, base, type) => {
       const charset = /charset=["']?([\w-]+)/i.exec(type)?.[1] || 'utf-8'

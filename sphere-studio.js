@@ -60,7 +60,7 @@ function studioEnvironment(renderer) {
 
 // Map a high-resolution patch onto the front of the sphere. Its white border
 // extends across the rest of the material through clamp-to-edge sampling.
-function sphereLettering(renderer, label, subtitle, size = .34) {
+function sphereLettering(renderer, label, subtitle, size = .34, weight = 500) {
   const canvas = document.createElement('canvas')
   const uvScale = 3
   canvas.width = subtitle == null ? 768 : 1536
@@ -68,12 +68,12 @@ function sphereLettering(renderer, label, subtitle, size = .34) {
   const ink = canvas.getContext('2d')
   ink.fillStyle = 'white'
   ink.fillRect(0, 0, canvas.width, canvas.height)
-  const face = '"Segoe UI", "Helvetica Neue", sans-serif'
+  const face = getComputedStyle(document.documentElement).fontFamily
   const pixelsPerRadian = canvas.width * uvScale / (2 * Math.PI)
   let em = pixelsPerRadian * size
   ink.textAlign = 'center'
   ink.textBaseline = 'middle'
-  ink.font = `500 ${em}px ${face}`
+  ink.font = `${weight} ${em}px ${face}`
   ink.fillStyle = '#424242'
   if (subtitle != null) {
     const lineWidth = canvas.width * .80
@@ -89,7 +89,7 @@ function sphereLettering(renderer, label, subtitle, size = .34) {
     // extend around the back of the sphere.
     em = Math.min(em, canvas.height * .86 / (1 + lines.length * .84))
     const labelY = canvas.height / 2 - em * (.40 + (lines.length - 1) * .42)
-    ink.font = `500 ${em}px ${face}`
+    ink.font = `${weight} ${em}px ${face}`
     ink.fillText(label, canvas.width / 2, labelY, lineWidth)
     ink.font = `400 ${em * .80}px ${face}`
     ink.fillStyle = '#585858'
@@ -112,7 +112,7 @@ function sphereLettering(renderer, label, subtitle, size = .34) {
     }
     const longest = Math.max(1, ...lines.map(line => ink.measureText(line).width))
     em *= Math.min(1, width / longest, canvas.height * .80 / (lines.length * em))
-    ink.font = `500 ${em}px ${face}`
+    ink.font = `${weight} ${em}px ${face}`
     lines.forEach((line, i) => ink.fillText(line, canvas.width / 2, canvas.height / 2 + (i - (lines.length - 1) / 2) * em))
   }
   const texture = new CanvasTexture(canvas)
@@ -222,7 +222,7 @@ function createStudio(canvas) {
 
 // Home presents its continuously moving scene directly to the compositor.
 // Small, mostly still faces share a renderer and retain their last frame.
-export function createBubbleScene(canvas, framingRadius = 1, direct = false) {
+export function createBubbleScene(canvas, framingRadius = 1, direct = false, showShell = true) {
   let studio
   try {
     studio = direct ? createStudio(canvas) : (sharedStudio ??= createStudio())
@@ -239,13 +239,13 @@ export function createBubbleScene(canvas, framingRadius = 1, direct = false) {
   const group = new Group()
   const shell = new Mesh(geometry, overArtwork ? shellMaterial(true) : glass)
   shell.renderOrder = 1
-  group.add(shell)
+  if (showShell) group.add(shell)
   scene.add(group)
   const pearls = []
   return {
     scene, camera, group, software: studio.software,
-    addPearl(radius, label, subtitle, occluders = [], labelSize) {
-      const ink = label ? sphereLettering(renderer, label, subtitle, labelSize) : null
+    addPearl(radius, label, subtitle, occluders = [], labelSize, labelWeight) {
+      const ink = label ? sphereLettering(renderer, label, subtitle, labelSize, labelWeight) : null
       const mesh = new Mesh(geometry, pearlMaterial(occluders, ink, radius, overArtwork))
       mesh.scale.setScalar(radius)
       group.add(mesh)

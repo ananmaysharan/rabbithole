@@ -3,7 +3,6 @@
   width: min(42rem, calc(100% - 3rem));
   margin: clamp(1.75rem, 5vh, 3.5rem) auto 6rem;
   color: var(--ink);
-  font-family: "Helvetica Neue", "Segoe UI", sans-serif;
 }
 .source-settings:focus { outline: none; }
 .source-settings > section + section { margin-top: clamp(2rem, 5vh, 3rem); }

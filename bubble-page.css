@@ -10,7 +10,7 @@
   box-sizing: border-box; max-width: 1024px; min-height: 100%;
   margin: auto; padding: calc(var(--header-height) + 32px) clamp(16px, 4vw, 52px) 88px;
   display: flex; flex-direction: column; justify-content: safe center; align-items: center;
-  color: #32383a; font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  color: #32383a;
 }
 .bubble-page-body .grid-heading {
   text-align: center; margin: 0 0 clamp(18px, 4vh, 38px); font-size: clamp(18px, 2vw, 26px); font-weight: 530;
@@ -34,7 +34,7 @@
 }
 .pearl-tile {
   display: grid; place-items: center; border: 0; padding: 15%; text-align: center;
-  color: inherit; font: 550 clamp(13px, 1.45vw, 17px)/1.15 "Segoe UI", "Helvetica Neue", sans-serif;
+  color: inherit; font: 550 clamp(13px, 1.45vw, 17px)/1.15 var(--app-font);
   text-wrap: balance; overflow-wrap: anywhere; cursor: pointer;
 }
 .bubble-page-body .portrait { margin: 0 auto 10px; isolation: isolate; font-size: 1.25rem; }
@@ -94,3 +94,43 @@
     50% { translate: 0 -4px; }
   }
 }
+
+/* A person (or artist) page on the film's own backdrop: compact header, then rows of posters
+   that scroll sideways. It lines up with the back button and fits the window without scrolling. */
+.bubble-page-body:has(> .person-page) { max-width: none; margin: 0; padding: 0; }
+/* The film page behind shares this backdrop, so show it through while the page grows in
+   instead of flashing the plain background. */
+.bubble-stage:has(.person-page) { background: transparent; }
+.person-page {
+  position: relative; isolation: isolate; align-self: stretch; color: white;
+  box-sizing: border-box; height: 100dvh; overflow: hidden; padding: calc(var(--header-height) + 20px) 0 0 var(--back-inset);
+  display: flex; flex-direction: column;
+}
+.artist-page { height: auto; min-height: 100dvh; overflow: visible; padding-right: var(--back-inset); }
+.person-page .movie-backdrop { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.person-page .movie-backdrop::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 110% 94% at 26% 0%, #11141a99 10%, transparent 90%);
+}
+.bubble-page-body .person-heading {
+  display: flex; align-items: center; gap: 16px; margin: 0 0 2rem; text-align: left;
+  font: 600 clamp(26px, 3vw, 40px)/1.05 var(--app-font); letter-spacing: -.03em; color: white;
+}
+.person-heading .portrait-surface {
+  position: relative; display: block; flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: 50%;
+  background: rgb(255 255 255 / 18%); box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+}
+.person-heading .portrait-surface img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.person-heading .portrait-initials { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.4rem; }
+.person-row { margin-bottom: 2.2rem; }
+.person-row h3 { margin: 0 0 .9rem; font-size: 1rem; font-weight: 600; opacity: .9; }
+.person-films {
+  display: flex; gap: 16px; padding: 0 var(--back-inset) 6px 0;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+/* Two rows of posters fit the window's height. */
+.person-films > * { flex: 0 0 clamp(84px, calc((100dvh - 380px) / 3), 150px); }
+.person-film { margin: 0; }
+.person-film img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; box-shadow: 0 6px 16px rgb(0 0 0 / 25%); }
+.person-film figcaption { margin-top: .5rem; font-size: .82rem; line-height: 1.3; }
+.person-film small { display: block; opacity: .7; }

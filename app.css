@@ -1,10 +1,15 @@
+@import "./fonts/areal.css";
+
 html {
   --gallery-background: #fafafa;
   scrollbar-gutter: stable;
   --nav-inset: calc(env(safe-area-inset-top, 0px) + 20px);
   --header-height: calc(48px + var(--nav-inset));
+  /* Where the back button sits; page content lines its left edge up with it. */
+  --back-inset: calc((var(--header-height) + var(--nav-inset) - 36px) / 2);
 }
-body { margin: 0; font-family: sans-serif; }
+body { margin: 0; }
+:where(button, input, select, textarea, code, kbd, samp, pre) { font-family: inherit; }
 .page {
   max-width: 1200px;
   margin-inline: auto;
@@ -28,15 +33,21 @@ body { margin: 0; font-family: sans-serif; }
   grid-row: 1; align-self: center; isolation: isolate;
   box-sizing: border-box; height: var(--nav-control-height);
   color: #eef1f2;
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
-  filter: drop-shadow(0 1px 1px #30333726);
 }
 #view-tabs {
   grid-column: 2;
   align-items: center; gap: 2px; padding: 2px;
   pointer-events: auto; border-radius: 999px;
 }
-#view-tabs, #back, .settings-link {
+#view-tabs, #back {
+  border: 1px solid rgb(95 105 111 / 24%);
+  background: rgb(250 251 252 / 64%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 1px 2px rgb(48 51 55 / 15%);
+}
+.settings-link {
+  filter: drop-shadow(0 1px 1px #30333726);
   border: 1px solid #b9c0c3;
   background: linear-gradient(#fff, #f2f4f4 52%, #e1e5e7);
   box-shadow: inset 0 1px 0 #fff;
@@ -60,8 +71,8 @@ body { margin: 0; font-family: sans-serif; }
 #view-tabs a {
   pointer-events: auto; position: relative; display: grid; place-items: center;
   box-sizing: border-box; width: 53px; height: 30px; border-radius: inherit;
-  font: 500 14px/1 "Segoe UI", "Helvetica Neue", sans-serif;
-  color: #515a5f; text-decoration: none;
+  font: 500 14px/1 var(--app-font);
+  color: #343e44; text-decoration: none;
 }
 #view-tabs a[aria-current="page"] { color: #1e272c; font-weight: 650; }
 #view-tabs a:hover, #back:hover, .settings-link:hover { color: #12191c; }
@@ -73,39 +84,236 @@ body { margin: 0; font-family: sans-serif; }
 }
 nav { display: flex; gap: 8px; }
 #pages { overflow-x: clip; }
-#map-panel, #feed-panel { scroll-margin-top: var(--header-height); }
+#map-panel { scroll-margin-top: var(--header-height); }
+/* Link pills, and the linked page each one grows into, share one tint. */
+:root { --pill-tint: rgb(25 12 8 / 37%); }
 #feed-panel {
-  height: calc(100dvh - var(--header-height));
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  overflow-anchor: none;
-  scroll-snap-type: y mandatory;
+  --feed-gutter: clamp(12px, 2vmin, 20px);
+  --feed-card-width: 48rem;
+  --feed-radius: 38px;
+  --feed-poster-border: 2px;
+  --feed-poster-radius: 9px;
+  /* The card starts one gutter below the tab bar (36px tabs centred in the 48px header row),
+     so the gap above the card matches the gutter below it. */
+  --feed-top: calc(var(--nav-inset) + 42px + var(--feed-gutter));
+  position: fixed; inset: 0; overflow-y: auto;
+  overscroll-behavior: contain; overflow-anchor: none; scroll-snap-type: y mandatory;
+  scrollbar-width: none;
 }
 .feed-slide {
-  box-sizing: border-box;
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 12px 16px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  box-sizing: border-box; height: 100%; padding: var(--feed-top) var(--feed-gutter) var(--feed-gutter);
+  display: grid; justify-items: center; scroll-snap-align: start; scroll-snap-stop: always;
+}
+.feed-card, .feed-reader {
+  box-sizing: border-box; color: white; background: #27303a; isolation: isolate;
 }
 .feed-card {
-  box-sizing: border-box;
-  width: min(100%, 33rem);
-  padding: clamp(18px, 3vw, 30px);
+  position: relative; width: min(100%, var(--feed-card-width)); height: 100%; min-height: 0; overflow: hidden;
+  border: 0; border-radius: var(--feed-radius);
+  box-shadow: 0 2px 5px rgb(39 26 17 / 12%), 0 7px 16px -10px rgb(39 26 17 / 32%);
+}
+.feed-card::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 42%), inset 0 -1px 2px rgb(0 0 0 / 23%);
+}
+.feed-surface { position: absolute; inset: 0; isolation: isolate; }
+.feed-surface .movie-backdrop {
+  display: block; position: absolute; overflow: hidden; z-index: -1; pointer-events: none;
+  width: 100vw; height: 100dvh; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+}
+.feed-card .movie-backdrop { top: calc(50% - (var(--feed-top) - var(--feed-gutter)) / 2); }
+.feed-reading-link {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
+  border: 0; border-radius: inherit; background: transparent; cursor: pointer;
+}
+.feed-reading-link:disabled { cursor: default; }
+.feed-reading-link:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+.feed-reader[open] {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; z-index: 1;
+  clip-path: inset(var(--feed-origin, 0) round var(--feed-radius));
+}
+.feed-reader[data-full] { clip-path: inset(0px 0px 0px 0px round 0px); }
+.feed-reader::backdrop { background: transparent; }
+.feed-surface::before {
+  content: ''; position: absolute; inset: 0;
+  /* Light covers get shaded so white text stays readable; dark ones are left alone. */
+  background: #100e12; opacity: clamp(0, (var(--backdrop-light, 0) - .45) * 1.3, .5); pointer-events: none;
+}
+.feed-reader[data-full] .feed-surface::before { opacity: calc(.24 + clamp(0, (var(--backdrop-light, 0) - .45) * 1.1, .35)); }
+/* Round glass buttons in the feed, matching the app's back button and the feed's tabs. */
+.glass-button {
+  position: absolute; top: calc(var(--nav-inset) + 6px); z-index: 1;
+  box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  appearance: none; border-radius: 50%; cursor: pointer;
+  /* Same glass as the Feed/Home tabs. */
+  border: 1px solid rgb(95 105 111 / 24%);
+  background: rgb(250 251 252 / 64%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 1px 2px rgb(48 51 55 / 15%);
+  color: #40494e;
+}
+.glass-button:hover { color: #12191c; }
+.glass-button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.feed-close { right: var(--back-inset); opacity: 0; }
+.feed-back { left: var(--back-inset); opacity: 0; }
+.feed-reader[data-full] :is(.feed-back, .feed-close) { opacity: 1; }
+.feed-reader-scroll {
+  position: absolute; inset: 0; overflow: hidden; overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.feed-reader .feed-reader-scroll {
+  top: var(--origin-top); bottom: var(--origin-bottom);
+}
+.feed-reader[data-full] .feed-reader-scroll { inset-block: 0; overflow-y: auto; }
+.feed-prose {
+  box-sizing: border-box; width: var(--origin-width, 100%); margin: 0 auto 0 var(--origin-left, auto);
+  /* A soft halo keeps white text legible over the brightest parts of a cover. */
+  text-shadow: 0 0 18px rgb(0 0 0 / 22%), 0 1px 2px rgb(0 0 0 / 16%);
+  /* In the card the tab bar is above, so only inner padding. Fullscreen, clear the tab bar. */
+  padding: clamp(20px, 3vw, 36px) clamp(24px, 4vw, 52px) 18dvh;
+  font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.55;
   overflow-wrap: anywhere;
 }
-.feed-card header { display: flex; align-items: center; gap: 14px; }
-.feed-card img { width: 64px; height: 96px; object-fit: cover; border-radius: 6px; }
-.feed-card h2 { margin: 0; font-size: 1.05rem; font-weight: 550; }
-.feed-card header p { margin: 4px 0 0; color: #555; }
-.feed-card header a { color: inherit; }
-.feed-reading-link { display: block; color: inherit; text-decoration: none; }
-.feed-reading-link h3 { margin: 1.1em 0 0; font-size: 1.15rem; line-height: 1.3; }
-.feed-reading-link:is(:hover, :focus-visible) h3 { text-decoration: underline; }
-.feed-reading-link .feed-passage { margin-top: .55em; }
-.feed-passage { margin: 1.2em 0 0; font-size: clamp(1.05rem, 2.2vw, 1.35rem); line-height: 1.5; }
+.feed-reader[data-full] .feed-prose { padding-top: var(--header-height); }
+.feed-masthead {
+  --poster-height: clamp(60px, 13dvh, 112px);
+  display: grid; grid-template-rows: 100%; align-items: center; column-gap: 16px;
+  grid-template-columns: calc(var(--poster-height) * var(--poster-aspect, 2 / 3) + 2 * var(--feed-poster-border)) minmax(0, 1fr);
+  height: calc(var(--poster-height) + 2 * var(--feed-poster-border));
+}
+.feed-poster {
+  display: block; grid-column: 1; grid-row: 1; box-sizing: border-box; width: 100%; height: 100%;
+  object-fit: cover; border: var(--feed-poster-border) solid white;
+  border-radius: calc(var(--feed-poster-radius) + var(--feed-poster-border)); background: white;
+}
+.feed-source { grid-column: 2; grid-row: 1; min-width: 0; font-size: .92rem; line-height: 1.3; }
+.feed-source img { display: block; width: auto; height: 24px; max-width: min(100%, 11rem); object-fit: contain; object-position: left center; }
+.feed-headline {
+  margin: clamp(16px, 2.8vh, 26px) 0 0; font-size: clamp(1.5rem, 2.55vw, 2.3rem);
+  font-weight: 600; line-height: 1.1; letter-spacing: -.035em;
+}
+.feed-byline { margin: 12px 0 0; font-size: .95rem; }
+.feed-passage { display: flow-root; margin-top: 16px; }
+.feed-passage :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote):first-child { margin-block-start: 0; }
+.feed-card .feed-passage, .feed-reader:not([data-full]) .feed-passage { clip-path: var(--preview-clip, none); }
+/* Some publishers wrap paragraphs in a list by mistake; without list items it's not a list. */
+:is(.feed-passage, .linked-passage) :is(ul, ol):not(:has(> li)) { padding: 0; margin-inline: 0; list-style: none; }
+/* Link pills are always upright, even when a publisher italicises the title inside them. */
+:is(.feed-passage, .linked-passage) a, :is(.feed-passage, .linked-passage) a :is(em, i, cite) { font-style: normal; }
+:is(.feed-passage, .linked-passage) a {
+  color: inherit; text-decoration: none;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+:is(.feed-reader .feed-passage, .linked-passage) a {
+  border-radius: .65em;
+}
+/* Links are inset pills in the article and at every linked level after it. */
+:is(.feed-reader[data-full] .feed-passage, .linked-passage) a {
+  padding: .09em .34em;
+  background-color: var(--pill-tint);
+  box-shadow: inset 0 1px 3px #0005, 0 1px 0 #fff3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feed-reader[data-animate] .feed-passage a {
+    transition: padding 320ms ease-out, background-color 320ms ease-out, box-shadow 320ms ease-out;
+  }
+}
+/* Hover sinks the pill further into the page instead of darkening it. */
+.linked-passage a { transition: box-shadow 150ms ease-out; }
+:is(.feed-reader[data-full] .feed-passage, .linked-passage) a:hover { box-shadow: inset 0 2px 5px #0007, 0 1px 0 #fff3; }
+:is(.feed-reader .feed-passage, .linked-passage) a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+:is(.feed-reader[data-full] .feed-passage, .linked-passage) a:active { box-shadow: inset 0 3px 8px #0009, 0 1px 0 #fff3; }
+.feed-linked-site[open] {
+  position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%;
+  max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; z-index: 1;
+  /* The page is the pill grown to fill the screen: same tint, laid over the level below,
+     so each level is darker than the last while pills look the same at every level. */
+  /* On top of the pill's colour, each level adds 10% black, fading in as it grows. */
+  border: 0; background: linear-gradient(var(--level-shade, rgb(0 0 0 / 10%)) 0 0), var(--pill-tint); color: white;
+}
+/* The clicked pill's words, held in place at the start of the grow, then faded out. */
+.linked-ghost {
+  position: absolute; box-sizing: border-box; display: flex; align-items: center;
+  white-space: nowrap; overflow: hidden; color: white; pointer-events: none;
+}
+.feed-linked-site::backdrop { background: transparent; }
+/* The pill wipes the article itself. Only the reader's X fades, so two X buttons never stack. */
+/* A page covered by the next level hides its buttons, so buttons never stack. */
+:is(.feed-reader, .feed-linked-site) > .glass-button { transition: opacity 300ms ease-out; }
+:is(.feed-reader, .feed-linked-site)[data-covered] > .glass-button { opacity: 0; pointer-events: none; }
+.linked-back { left: var(--back-inset); }
+.linked-close { right: var(--back-inset); }
+.linked-copy {
+  box-sizing: border-box; height: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: calc(var(--header-height) + 1rem) max(clamp(24px, 4vw, 52px), (100% - 44rem) / 2) 18dvh;
+  font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.55; overflow-wrap: anywhere;
+}
+.linked-copy h2 {
+  margin: 0 0 12px; font-size: clamp(1.5rem, 2.55vw, 2.3rem);
+  font-weight: 600; line-height: 1.1; letter-spacing: -.035em;
+}
+.linked-source { margin: 0 0 1em; font-size: .92rem; opacity: .8; }
+.debug-copy {
+  padding: .45em .9em; border: 1px solid rgb(255 255 255 / 35%); border-radius: 999px;
+  background: rgb(255 255 255 / 12%); color: inherit; font: inherit; font-size: .85rem; cursor: pointer;
+}
+.debug-copy:hover { background: rgb(255 255 255 / 20%); }
+.feed-linked-site a { color: inherit; }
+.linked-copy img, .linked-copy video { max-width: 100%; height: auto; }
+.linked-video { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.linked-copy[data-video] { display: grid; align-content: center; padding-bottom: var(--header-height); }
+.linked-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* A real page popped up over a film page (or anywhere), the same window as the feed's. */
+.site-popup { position: fixed; inset: 0; z-index: 4; background: rgb(0 0 0 / 28%); }
+.site-popup .mini-window { inset: 10px; }
+.site-popup .mini-window-bar {
+  height: calc(var(--nav-inset) + 42px - 10px); justify-items: start; align-items: center; padding-left: 70px;
+}
+.site-popup .linked-close { z-index: 2; opacity: 1; }
+/* Known non-articles pop up in context over the article, with a light dim behind. */
+.feed-linked-site.popup[open] { background: rgb(0 0 0 / 28%); z-index: 3; }
+/* Nearly full screen, behind the X and the tabs: its top bar is as tall as the header row, so
+   the floating buttons sit in it like a toolbar, with the site's address to the left. */
+.feed-linked-site.popup .mini-window { inset: 10px; transform-origin: center; will-change: transform, opacity; }
+.feed-linked-site.popup .mini-window-bar {
+  height: calc(var(--nav-inset) + 42px - 10px); justify-items: start; align-items: center;
+  padding: 0 0 0 max(70px, calc(env(safe-area-inset-left) + 70px)); background: #f4f4f5;
+}
+.feed-linked-site.popup .linked-close { z-index: 2; }
+.mini-window-blank { flex: 1; background: white; }
+/* A page that isn't an article, shown as itself in a small floating window (Little Arc style). */
+.mini-window {
+  position: absolute; inset: calc(var(--header-height) + 6px) max(16px, 5vw) max(16px, 4vh);
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: white;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 38%), 0 2px 8px rgb(0 0 0 / 20%), 0 0 0 1px rgb(255 255 255 / 14%);
+}
+.mini-window-bar {
+  flex: none; display: grid; place-items: center; height: 32px; padding: 0 12px;
+  background: #f4f4f5; border-bottom: 1px solid rgb(0 0 0 / 8%);
+  color: #5b5b60; font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mini-window webview { flex: 1; display: flex; border: 0; }
+.feed-prose table { display: block; max-width: 100%; overflow: auto; }
+@media (max-height: 540px) {
+  .feed-reader[data-full] .feed-prose { padding-top: calc(var(--header-height) + 5px); }
+  .feed-headline { font-size: 1.4rem; margin-top: 8px; }
+  .feed-byline, .feed-passage { display: flow-root; margin-top: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feed-reader[data-animate] {
+    --feed-move: 850ms cubic-bezier(.45,0,.18,1);
+    transition: clip-path var(--feed-move);
+  }
+  .feed-reader[data-animate][data-full] { --feed-move: 850ms cubic-bezier(.82,0,.55,1); }
+  .feed-reader[data-animate] .feed-reader-scroll {
+    transition: top var(--feed-move), bottom var(--feed-move);
+  }
+  .feed-reader[data-animate] .feed-prose { transition: padding-top var(--feed-move); }
+  .feed-reader[data-animate] .feed-surface::before, .feed-reader[data-animate] :is(.feed-back, .feed-close) { transition: opacity var(--feed-move); }
+}
 .page { padding-block: 12px 20vh; }
 .grid-heading { margin: 0 0 20px; font: inherit; }
 #media {
@@ -120,23 +328,25 @@ nav { display: flex; gap: 8px; }
 body:has(#map-panel:not([hidden]) #media:not([hidden])) .page-header {
   margin-bottom: calc(0px - var(--header-height));
 }
-#categories { touch-action: none; cursor: grab; position: relative; width: min(510px, 82vw, 56dvh); aspect-ratio: 1; }
+#categories { touch-action: none; position: relative; width: min(900px, 94vw, 84dvh); aspect-ratio: 1; }
 .bubble-scene, .bubble-labels { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .bubble-scene { pointer-events: none; }
-#categories.bubble-fallback .category { background: white; border: 1px solid #aaa; }
 .category {
   position: absolute; box-sizing: border-box; display: grid; align-content: center;
   justify-items: center; gap: 2px; margin: 0; padding: 0; border: 0;
   border-radius: 50%; clip-path: circle(50%); background: transparent; color: #252525;
-  font: 600 clamp(12px, 2vw, 19px)/1.1 Arial, sans-serif;
+  font: 400 clamp(12px, 2vw, 19px)/1.1 var(--app-font);
   text-shadow: none; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-#categories.turning, #categories.turning * { cursor: grabbing; }
+#categories.bubble-fallback .category {
+  background: radial-gradient(ellipse at 36% 20%, white, #f6f6f6 48%, #ddd 84%, #eee);
+  box-shadow: inset 0 0 1px #999;
+}
 .bubble-caption {
   display: grid; justify-items: center; gap: 1px; width: max-content;
-  font: 500 1em/1.08 "Segoe UI", "Myriad Pro", "Trebuchet MS", sans-serif;
+  font: 400 1em/1.08 var(--app-font);
   color: #535353; white-space: nowrap; pointer-events: none;
-  text-shadow: -.45px -.7px 0 white, .45px .85px 0 rgb(25 25 25 / 46%);
+
 }
 .bubble-rendered .bubble-caption { visibility: hidden; }
 .bubble-fallback .category:hover { background: rgb(255 255 255 / 8%); }
@@ -167,34 +377,6 @@ body:has(#map-panel:not([hidden]) #media:not([hidden])) .page-header {
   user-select: none;
 }
 button.grid-card { cursor: pointer; }
-.song { position: relative; }
-.music-title, .artist-link { color: inherit; font: inherit; }
-.artist-link { border: 0; background: none; padding: 0; text-align: inherit; cursor: pointer; }
-.artist-link { position: relative; text-decoration: underline; }
-.song-cover { aspect-ratio: 1; margin-bottom: 8px; background: #f4f4f4; }
-.song-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.song small { display: block; margin-top: 2px; color: #555; }
-.song-list, .play-history {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
-  gap: 12px 20px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.song-list li { padding: 5px 0; }
-.song-list .song {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  width: 100%;
-  column-gap: 12px;
-  text-align: left;
-}
-.song-list .song-cover { grid-row: 1 / span 2; margin: 0; align-self: center; }
-.song-list .music-title { align-self: end; }
-.album-tracks [aria-disabled="true"] .song { color: #777; }
-.album-tracks [aria-disabled="true"] small { color: inherit; }
-.album-tracks [aria-disabled="true"] img { filter: grayscale(1); opacity: .45; }
 body:has(#map-panel:not([hidden]) .gallery-page:not([hidden])),
 #media { background-color: #fafafa; }
 .grid-card.gallery-cover { aspect-ratio: var(--cover-aspect, 2 / 3); background: transparent; }
@@ -217,17 +399,15 @@ body:has(#map-panel:not([hidden]) .gallery-page:not([hidden])),
 .cover-gallery {
   position: absolute; inset: 0; box-sizing: border-box;
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
-  padding: calc(var(--header-height) + 20px) clamp(16px, 3vw, 48px) 5rem;
+  padding: calc(var(--header-height) + 20px) var(--back-inset) 5rem;
   background: var(--gallery-background); user-select: none;
 }
 .cover-grid {
   position: relative;
   --cover-width: min(100%, clamp(68px, 7.7vw, 122px));
   display: grid; grid-template-columns: repeat(auto-fit, var(--cover-width));
-  justify-content: center; align-items: start; gap: clamp(14px, 1.54vw, 24px);
+  justify-content: center; align-items: start; gap: var(--gallery-gutter, clamp(14px, 1.54vw, 24px));
 }
-/* DialKit positions its collapsed icon absolutely. Give the whole button a hit area. */
-.dialkit-panel-inner[data-collapsed="true"] .dialkit-folder-header-top { position: absolute; inset: 0; }
 
 .cover-grid.album-wall {
   --cover-aspect: 1;
@@ -238,6 +418,11 @@ body:has(#map-panel:not([hidden]) .gallery-page:not([hidden])),
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
   gap: 0;
+}
+/* Poster cells are 2:3, so the wall's overall ratio follows the cell shape. */
+.cover-grid.poster-wall {
+  --cover-aspect: 2 / 3;
+  aspect-ratio: calc(var(--columns) * 2) / calc(var(--rows) * 3);
 }
 .album-wall > .gallery-cover {
   box-sizing: border-box;
@@ -345,7 +530,7 @@ button.source-tile { background: white; font-family: inherit; font-size: inherit
   max-height: calc(100dvh - var(--pane-top) - 32px);
   padding: clamp(18px, 2vw, 30px); overflow: hidden;
 }
-.feed-card, .wiki-pane {
+.wiki-pane {
   border-radius: 26px;
   background:
     radial-gradient(ellipse 55% 19% at 27% 5%, #ffffffa8, transparent 85%),
@@ -376,8 +561,6 @@ button.source-tile { background: white; font-family: inherit; font-size: inherit
   display: grid; grid-template-rows: var(--heading-size) auto;
   row-gap: var(--heading-gap); align-items: end;
 }
-.bubble-page-body .section-workspace > .wiki-origin:has(> .publication-reader) { grid-template-rows: auto; align-self: start; }
-.bubble-page-body:has(.publication-reader) { justify-content: start; }
 .bubble-page-body .section-workspace[data-expanded] > .wiki-origin {
   margin-inline: max(0px, calc((100% - 70ch - var(--pane-gap) - min(40vw, 54ch)) / 2)) 0;
 }
@@ -388,10 +571,6 @@ button.source-tile { background: white; font-family: inherit; font-size: inherit
   justify-self: start;
 }
 .bubble-page-body .wiki-pane > .wiki-reader { align-self: stretch; margin: 0; }
-.feed-slide:has(.wiki-workspace) { display: block; }
-.feed-slide .wiki-workspace { height: calc(100dvh - var(--header-height) - 24px); overflow-x: auto; padding: 12px; }
-.feed-slide .wiki-origin { display: grid; align-self: center; justify-items: center; }
-.feed-slide .wiki-pane { position: static; }
 @media (max-width: 760px) {
   .wiki-origin, .wiki-pane { flex: 0 0 min(84vw, 54ch); }
 }
@@ -408,3 +587,6 @@ button.source-tile { background: white; font-family: inherit; font-size: inherit
   color: #666;
 }
 .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* Focus indicators are off for now; remove this rule to bring them back. */
+*:focus, *:focus-visible { outline: none !important; }

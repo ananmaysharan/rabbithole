@@ -15,7 +15,6 @@
   align-items: center;
   gap: clamp(16px, 4vw, 64px);
   color: #313638;
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
 }
 .detail-center { grid-column: 2; grid-row: 1; min-width: 0; text-align: center; }
 .detail-art {
@@ -132,21 +131,13 @@ button.detail-bubble, a.detail-bubble { cursor: pointer; }
 
 .spatial-detail .detail-bubble:has(> .sphere-face):not(:has(> .sphere-face[data-ready])) { background: #efefef center / cover; }
 
-.film-reading { list-style: none; margin: 0; padding: 0; }
-.film-reading li + li { margin-top: 1.6rem; }
-.film-reading li > a { display: inline-flex; align-items: baseline; gap: .5em; margin-block: .25rem; font-weight: 600; }
-.publisher-icon { align-self: flex-start; margin-top: .18em; flex: none; object-fit: contain; }
-.film-reading li > a:focus-visible::after { content: attr(title); font-size: .8em; font-weight: 400; }
-.film-reading p { margin: 0; line-height: 1.5; }
-
-.track-list { list-style: none; margin: 0; padding: 0; }
 
 .reading-pdf { display: block; width: 100%; height: 60dvh; border: 0; }
 
 /* The poster and introduction share a row. The glass controls occupy the
    open space beyond the poster, wrapping as the viewport gets narrower. */
 .cover-detail.detail-scene {
-  --detail-inset: clamp(20px, 6vw, 100px);
+  --detail-inset: var(--back-inset);
   --detail-top: calc(var(--header-height) + clamp(20px, 4vh, 52px));
   --detail-cover: clamp(90px, min(17vw, 23vh), 192px);
   --detail-gap: clamp(18px, 3.4vw, 58px);
@@ -171,12 +162,12 @@ button.detail-bubble, a.detail-bubble { cursor: pointer; }
   color: white;
 }
 .cover-intro .grid-heading {
-  margin: 0 0 .42em; font: 600 clamp(25px, 3.4vw, 46px)/1.03 "Helvetica Neue", sans-serif;
+  margin: 0 0 .42em; font: 600 clamp(25px, 3.4vw, 46px)/1.03 var(--app-font);
   letter-spacing: -.035em; text-wrap: balance; color: inherit; text-align: left;
 }
 .cover-intro p { font-size: clamp(15px, 1.45vw, 19px); line-height: 1.48; margin: 0; }
 .cover-intro small { display: block; margin-top: .6rem; }
-:is(.cover-detail, .track-detail) .movie-backdrop::after {
+:is(.cover-detail, .feed-surface) .movie-backdrop::after {
   content: ''; position: absolute; inset: 0;
   background: radial-gradient(ellipse 110% 94% at 26% 0%, #11141a99 10%, transparent 90%);
 }
@@ -240,100 +231,35 @@ button.detail-bubble, a.detail-bubble { cursor: pointer; }
   .album-overview { margin-inline-start: 0; padding-top: .65rem; }
 }
 
-.movie-diary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .55rem; margin-top: .85rem; }
+.movie-diary { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .55rem; margin-top: .85rem; font-size: .92rem; }
 .movie-diary > * + *::before { content: "·" / ""; margin-right: .55rem; }
-.movie-diary time { font-size: .92rem; }
+.diary-stars { display: inline-flex; align-items: center; gap: 1px; }
+.diary-stars svg:first-of-type { margin-left: .3em; }
 .movie-diary a { color: inherit; text-underline-offset: .16em; }
+/* Wikipedia · Rate Your Music · Reddit, a little further below the rating line. */
+.film-links { display: flex; align-items: center; gap: .6rem; height: 24px; margin-top: 1.25rem; }
+.film-links > * { display: flex; align-items: center; justify-content: center; height: 24px; }
+.film-links > * + *::before { content: "·" / ""; margin-right: .6rem; color: white; opacity: .8; }
+.film-link { padding: 0; border: 0; background: none; cursor: pointer; opacity: .9; transition: opacity 150ms ease-out; }
+.film-link:hover { opacity: 1; }
+.film-link svg { display: block; }
+.wikipedia-mark {
+  display: flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  color: white; font: 400 21px/1 "Linux Libertine", "Hoefler Text", "Times New Roman", Georgia, serif;
+  opacity: .9; transition: opacity 150ms ease-out;
+}
+.wikipedia-mark:hover { opacity: 1; }
 .cover-detail[data-square-cover] .detail-world { margin-inline: 0; }
 .cover-detail[data-square-cover] .detail-options { pointer-events: auto; justify-content: start; align-content: start; min-height: 0; color: #fafafa; }
 .cover-detail[data-square-cover]:not(:has(.movie-backdrop)) .detail-options { color: #34383a; }
-.album-tracks { pointer-events: auto; width: 100%; }
-.album-tracks h3 { font-size: 1rem; font-weight: 550; }
-.album-tracks .track-list {
-  display: flex; align-items: flex-start; justify-content: center; gap: 0;
-}
-.track-list[data-wrap] { flex-wrap: wrap; row-gap: 12px; }
-.track-disc + .track-disc { margin-top: 1.25rem; }
-.track-list > li { flex: none; min-width: 0; }
-.track-seat { position: relative; height: var(--track-band); }
-.track-pearl {
-  display: grid; place-items: center; box-sizing: border-box;
-  aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
-  font: inherit; text-align: center; color: #161822;
-  background: radial-gradient(ellipse at 35% 18%, #ffffff74, transparent 61%),
-    radial-gradient(ellipse at 66% 88%, #ffffff42, transparent 55%), #ffffff40;
-  box-shadow: inset 0 1px 2px #ffffff70, inset 0 -2px 5px #202a401c;
-}
-.track-bubble {
-  position: absolute; left: 0; top: 50%; width: var(--rest-diameter); cursor: pointer;
-  translate: 0 -50%; transform-origin: left center; transform: scale(var(--track-scale));
-}
-.track-copy { display: block; width: 76%; line-height: 1.12; text-wrap: balance; overflow-wrap: normal; font-weight: 400; }
-.track-bubble:focus-visible, .feature-card:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; z-index: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .track-list > li { transition: width 180ms ease-out; }
-  .track-bubble { transition: transform 180ms ease-out; }
-}
-.track-features { display: flex; flex-wrap: wrap; align-items: start; justify-content: center; gap: .45rem; }
-.track-seat + .track-features {
-  position: relative; margin-top: calc((100% - var(--track-band)) / 2 + 5px);
-}
-.feature-card {
-  display: grid; justify-items: center; gap: .2rem; max-width: 100%; padding: 0 2px;
-  border: 0; border-radius: 3px; background: transparent; color: inherit; cursor: pointer;
-  font: inherit; line-height: 1.12; text-align: center;
-}
-.feature-card .portrait, .bubble-page-body .feature-card .portrait {
-  position: relative; width: min(100%, var(--feature-diameter, 28px)); aspect-ratio: 1;
-  margin: 0; border-radius: 50%; overflow: hidden; font-size: .67rem;
-}
-.feature-card .person-name {
-  font-size: .72rem; font-weight: 500; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere;
-  text-shadow: 0 1px 4px #15171a85;
-}
-.feature-card:is(:hover, :focus-visible) .person-name { text-decoration: underline; text-underline-offset: .16em; }
-.bubble-page-body:has(> .track-detail) { max-width: none; padding: 0; }
-.track-detail {
-  isolation: isolate; position: relative; box-sizing: border-box; width: 100%; min-height: 100dvh;
-  display: grid; align-content: center; justify-items: center; text-align: center;
-  padding: var(--header-height) clamp(20px, 6vw, 100px) 64px;
-}
-.track-detail header { display: grid; justify-items: center; width: 100%; gap: .65rem; }
-.track-detail:has(.movie-backdrop) { color: white; background: #3c3936; }
-.track-detail .movie-backdrop { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.bubble-page-body .track-detail .track-pearl {
-  width: min(100%, clamp(200px, 39vmin, 330px)); margin: 0; letter-spacing: -.025em;
-}
-.track-detail .track-features { --feature-diameter: 52px; gap: 1rem; }
-.track-detail .feature-card { min-width: var(--feature-diameter); }
-.track-detail .feature-card .person-name { font-size: .88rem; }
-.track-context { margin-top: .45rem; }
-.track-detail:has(.movie-backdrop) .track-context { text-shadow: 0 1px 3px #161820cf, 0 0 9px #1618209c; }
-.track-context p { margin: .15em 0; font-size: .95rem; }
-.reading-bubbles {
-  display: flex; flex-wrap: wrap; align-items: start; justify-content: center;
-  gap: clamp(12px, 1.35vw, 24px); max-width: 100%; pointer-events: auto;
-}
-.cover-detail[data-square-cover] .reading-bubbles { justify-content: start; width: 100%; margin-top: 1.35rem; }
-.article-bubble {
-  display: grid; justify-items: center; gap: .65rem; align-content: start;
-  width: clamp(108px, 10.5vw, 154px); padding: 0; border: 0;
-  color: inherit; background: none; font: inherit; text-align: center; cursor: pointer;
-}
-.article-pearl {
-  box-sizing: border-box; display: grid; place-items: center; width: 84%; aspect-ratio: 1;
-  padding: .75em; border-radius: 50%; font-size: clamp(13px, 1.2vw, 17px);
-  color: #171924; text-wrap: balance;
-  background: radial-gradient(ellipse at 32% 17%, #ffffff85, #ffffff45 67%, #ffffff68);
-  box-shadow: inset 0 1px 2px #ffffff70, inset 0 -2px 5px #202a401c;
-}
-.article-title { font-size: .84rem; line-height: 1.25; text-wrap: balance; }
-.cover-detail:has(.movie-backdrop) .article-title { color: white; text-shadow: 0 1px 4px #302118a6; }
-.article-bubble:is(:hover, :focus-visible) .article-title { text-decoration: underline; text-underline-offset: .18em; }
-.bubble-page-body .publication-reader > .grid-heading { text-align: start; margin-bottom: .4em; }
 .cover-detail .detail-world[data-has-aside] {
   display: grid; grid-template-columns: var(--detail-cover) minmax(0, 1fr);
-  align-items: start; gap: var(--detail-gap); margin-left: 0;
+  align-items: start; gap: var(--detail-gap); margin-left: 0; position: static;
+}
+/* Director and cast sit under the poster, whatever height the cards beside them take. */
+.cover-detail .movie-people {
+  position: absolute; left: var(--detail-inset); width: var(--detail-cover);
+  top: calc(var(--detail-top) + var(--detail-cover) * var(--cover-height-factor, 1.5) + clamp(20px, 3vh, 36px));
 }
 .movie-people { display: grid; gap: 1.3rem; min-width: 0; }
 .cover-detail:has(.movie-backdrop) .movie-people { color: white; }
@@ -346,11 +272,111 @@ button.detail-bubble, a.detail-bubble { cursor: pointer; }
 .movie-people li:has(> button) { display: block; }
 .movie-people .person-link { text-align: start; }
 .movie-people .portrait { width: 100%; aspect-ratio: 1; grid-row: 1 / span 2; margin: 0; border-radius: 50%; overflow: hidden; }
-.movie-people .person-name { font-size: .94rem; overflow-wrap: anywhere; }
+.movie-people .person-link:not(:has(small)) .portrait { grid-row: auto; }
+.movie-people .person-name { min-width: 0; font-size: .94rem; overflow: hidden; text-overflow: ellipsis; }
 .movie-people .people-grid small { grid-column: 2; font-size: .78rem; color: inherit; opacity: .83; overflow-wrap: anywhere; }
 .movie-people .portrait { background: transparent; }
-.full-cast { display: block; width: fit-content; margin: .85rem auto 0; padding: .35rem 0; border: 0; background: none; color: inherit; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.full-cast {
+  display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 2.25rem; margin: 6px 0 0;
+  padding: 0 .75em 1px; border: 0; border-radius: 99px; line-height: 1;
+  background: var(--pill-tint); box-shadow: inset 0 1px 3px #0005, 0 1px 0 #fff3;
+  color: white; font: inherit; font-size: .85rem; cursor: pointer; transition: box-shadow 150ms ease-out;
+}
+.full-cast:hover { box-shadow: inset 0 2px 5px #0007, 0 1px 0 #fff3; }
 @media (max-width: 640px) {
   .cover-detail .detail-world[data-has-aside] { grid-template-columns: minmax(0, 1fr); }
   .movie-people .people-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
 }
+
+.movie-flight-layer {
+  position: fixed; inset: 0; overflow: clip; z-index: 2; pointer-events: none;
+  background: var(--gallery-background);
+}
+.movie-flight-poster {
+  position: absolute; display: grid; place-items: center; overflow: hidden;
+  border-radius: 2px; background: #eee;
+}
+.movie-flight-poster img, .movie-flight-soft { position: absolute; inset: 0; width: 100%; height: 100%; }
+.movie-flight-poster img { object-fit: cover; }
+.movie-flight-soft { background: center / 100% 100% no-repeat; filter: saturate(1.55); }
+.movie-flight-wall, .movie-flight-wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+
+/* An album's tracks: a column of inset pills, sunk into the page like the link pills. */
+.track-table { color: white; }
+.track-table h3 { margin: 1rem 0 .5rem; font-size: .85rem; font-weight: 600; opacity: .8; }
+.track-table section:first-child h3 { margin-top: 0; }
+.track-table ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.track-table li {
+  display: grid; grid-template-columns: 28px 1.6rem minmax(0, 1fr) auto; align-items: center; gap: .6rem;
+  padding: 7px 18px 7px 8px; border-radius: 99px; font-size: .95rem;
+  background: rgb(25 12 8 / 16%); box-shadow: inset 0 1px 3px rgb(0 0 0 / 26%), 0 1px 0 rgb(255 255 255 / 14%);
+}
+.track-table li[data-playing] { background: rgb(25 12 8 / 26%); }
+.track-play {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  background: rgb(255 255 255 / 88%); color: #1d1d20; cursor: pointer; transition: scale 150ms ease-out;
+}
+.track-play:hover { scale: 1.06; }
+.track-play:disabled { opacity: .3; cursor: default; scale: 1; }
+.track-number, .track-plays { font-variant-numeric: tabular-nums; opacity: .7; font-size: .85rem; }
+.track-title { overflow-wrap: anywhere; }
+.track-title small { opacity: .72; font-size: .85em; }
+.cover-detail .detail-world[data-has-aside] .detail-options { grid-column: 2; }
+.album-body {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--detail-gap);
+  width: 100%; pointer-events: auto;
+}
+.album-body > .album-links { grid-column: 1 / -1; }
+.album-body > .reading-deck { margin-top: 0; }
+.album-body .track-table { margin-top: 0; }
+
+/* A film or album's reading: feed cards in a column that snaps one at a time, fading out at
+   its top and bottom edges instead of being cut off. */
+.reading-deck {
+  --feed-gutter: 16px; --feed-card-width: 100%; --feed-radius: 28px; --feed-top: 0px;
+  --feed-poster-border: 2px; --feed-poster-radius: 9px;
+  height: var(--cards-height, 60dvh); margin-top: 1.25rem; overflow-y: auto; overscroll-behavior: contain;
+  scroll-snap-type: y mandatory; scrollbar-width: none; pointer-events: auto;
+  mask-image: linear-gradient(black calc(100% - 90px), transparent);
+}
+.reading-deck[data-scrolled] { mask-image: linear-gradient(transparent, black 24px, black calc(100% - 90px), transparent); }
+.reading-deck .feed-slide { height: calc(100% - 70px); padding: 0 0 var(--feed-gutter); scroll-snap-align: start; }
+.reading-deck .feed-slide:last-child { height: 100%; }
+/* In the column a card is sunk into the page like the link pills, with the page's own
+   backdrop showing through. The card's backdrop only fades in as it grows into the reader. */
+.reading-deck .feed-card {
+  background: rgb(25 12 8 / 16%); box-shadow: inset 0 1px 4px rgb(0 0 0 / 22%), 0 1px 0 rgb(255 255 255 / 16%);
+}
+.reading-deck .feed-card::after { content: none; }
+.reading-deck .feed-card .movie-backdrop { opacity: 0; }
+.reading-deck-layer {
+  --feed-gutter: 16px; --feed-radius: 28px; --feed-poster-border: 2px; --feed-poster-radius: 9px;
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+}
+.reading-deck-layer > * { pointer-events: auto; }
+/* It belongs to its film or album page; hide it while the Feed or Settings is showing. */
+body:has(#map-panel[hidden]) .reading-deck-layer { display: none; }
+.reading-deck-layer .feed-reader .movie-backdrop { opacity: 1; transition: opacity 300ms ease-out; }
+/* The page's own back button sits in the same spot and closes the article. */
+/* The page's own back button sits in the same spot and steps back one level, so the
+   article and its linked pages don't show a second one. */
+.reading-deck-layer :is(.feed-back, .linked-back) { display: none; }
+
+/* Album links sit right under the description, before the tracks. */
+.album-links { margin: 0 0 1.25rem; }
+.wiki-mark { color: white; font: 400 21px/1 "Linux Libertine", "Hoefler Text", "Times New Roman", Georgia, serif; }
+/* With no description, the tracks move up beside the cover instead of leaving a gap. */
+.cover-detail[data-square-cover] .cover-intro { min-height: 0; }
+.cover-detail[data-square-cover] .detail-world { margin-top: 1.25rem; }
+
+/* People under the poster are inset pills, like the link pills, and each opens their page. */
+.movie-people .people-grid { gap: 6px; }
+.movie-people .person-link {
+  box-sizing: border-box; width: 100%; padding: 6px 12px 6px 6px; border: 0; border-radius: 99px;
+  background: rgb(25 12 8 / 16%); box-shadow: inset 0 1px 3px rgb(0 0 0 / 26%), 0 1px 0 rgb(255 255 255 / 14%);
+  color: inherit; font: inherit; cursor: pointer; transition: box-shadow 150ms ease-out;
+}
+.movie-people button.person-link:hover { box-shadow: inset 0 2px 5px rgb(0 0 0 / 36%), 0 1px 0 rgb(255 255 255 / 14%); }
+.movie-people span.person-link { cursor: default; }
+.movie-people .person-link .portrait { scale: 1 !important; }

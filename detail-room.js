@@ -1,4 +1,5 @@
 import { apparentSize, enterDuration, passageAt } from './zoom-passage.js'
+import { buildMovieFlight } from './movie-poster-flight.js'
 import { PerspectiveCamera, Vector3 } from 'three'
 
 // The gallery bends each card in perspective and applies hover tilt to its image.
@@ -69,6 +70,7 @@ export function mountDetailRoom(host, square) {
   const bubbles = controls.map(() => ({ position: new Vector3(), radius: 0 }))
   const point = new Vector3()
   let frame = 0, closed = false, animations = []
+  let flightLayer = null
   let width = 0, height = 0, focal, baseWidth, baseHeight
   let lookX = 0, lookY = 0, targetX = 0, targetY = 0
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -164,6 +166,8 @@ export function mountDetailRoom(host, square) {
       animation.cancel()
     }
     animations = []
+    flightLayer?.remove()
+    flightLayer = null
     host.classList.remove('art-in-flight')
     options.inert = false
   }
@@ -183,39 +187,46 @@ export function mountDetailRoom(host, square) {
   }
   layout()
   return {
-    travel(pose, reverse, done, source) {
+    travel(pose, reverse, done, source, movieFlight) {
       if (reduced.matches || !width) { stopAnimations(); done(); return }
       if (!animations.length) {
         options.inert = true
         host.classList.add('art-in-flight')
-        const { rect, matrix } = pose
-        const scaleX = pose.width / baseWidth, scaleY = pose.height / baseHeight
-        const startPose = matrix.scale(scaleX, scaleY).toString()
-        // Perspective moves the visual midpoint of an outer-column card.
-        // Measure its projected bounds before paint and anchor those to the source.
-        center.style.transform = startPose
-        const projected = cover.getBoundingClientRect()
-        center.style.transform = ''
-        const dx = rect.left - projected.left, dy = rect.top - projected.top
-        const timing = { duration: enterDuration, fill: 'both' }
-        // This cubic follows the same smoothstep as passageAt().camera.
-        const motion = { ...timing, easing: 'cubic-bezier(.333333,0,.666667,1)' }
-        animations = [center.animate([
-          { transform: `translate(${dx}px, ${dy}px) ${startPose}` },
-          { transform: 'translate(0px, 0px) matrix(1,0,0,1,0,0)' },
-        ], motion)]
+        const { rect } = pose
         const gallery = source?.closest('.cover-gallery')
-        if (gallery) animations.push(...zoomGallery(gallery, source, rect, timing))
-        const reveals = [], worldFrames = []
-        for (let i = 0; i <= 40; i++) {
-          const { reveal, interiorScale } = passageAt(i / 40)
-          reveals.push({ opacity: reveal })
-          worldFrames.push({ transform: `scale(${interiorScale})` })
+        const flight = coverLayout && source?.closest('#movies, #music') && gallery && movieFlight
+        const timing = { duration: flight ? flight.durationMs : enterDuration, fill: 'both' }
+        if (flight) {
+          const burst = buildMovieFlight(host, gallery, source, rect, flight, timing)
+          flightLayer = burst.layer
+          animations = burst.animations
+        } else {
+          const scaleX = pose.width / baseWidth, scaleY = pose.height / baseHeight
+          const startPose = pose.matrix.scale(scaleX, scaleY).toString()
+          // Perspective moves the visual midpoint of an outer-column card.
+          // Measure its projected bounds before paint and anchor those to the source.
+          center.style.transform = startPose
+          const projected = cover.getBoundingClientRect()
+          center.style.transform = ''
+          const dx = rect.left - projected.left, dy = rect.top - projected.top
+          const start = `translate3d(${dx}px, ${dy}px, 0) ${startPose}`
+          const end = 'translate3d(0,0,0) matrix(1,0,0,1,0,0)'
+          animations = [center.animate([
+            { transform: start, easing: 'cubic-bezier(.333333,0,.666667,1)' },
+            { transform: end },
+          ], timing)]
+          if (gallery) animations.push(...zoomGallery(gallery, source, rect, timing))
+          const reveals = [], worldFrames = []
+          for (let i = 0; i <= 40; i++) {
+            const { reveal, interiorScale } = passageAt(i / 40)
+            reveals.push({ opacity: reveal })
+            worldFrames.push({ transform: `scale(${interiorScale})` })
+          }
+          animations.push(interior.animate(reveals, timing), world.animate(worldFrames, timing))
         }
-        animations.push(interior.animate(reveals, timing), world.animate(worldFrames, timing))
         for (const animation of animations) {
           animation.pause()
-          animation.currentTime = reverse ? enterDuration : 0
+          animation.currentTime = reverse ? timing.duration : 0
         }
       }
       animations[0].onfinish = () => {

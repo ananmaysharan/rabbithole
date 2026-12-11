@@ -86,6 +86,38 @@ function animateDive(root, entry, reverse) {
   return animations
 }
 
+// Grow the child out of the row that was clicked, as a rounded rectangle, like a linked page
+// growing from its pill in the feed. The page behind stays put; a shared portrait glides into place.
+function animateInset(root, entry, reverse) {
+  const trigger = entry.trigger?.isConnected ? entry.trigger : null
+  const rect = trigger?.getBoundingClientRect().width ? trigger.getBoundingClientRect() : entry.origin
+  if (!rect?.width) return []
+  const stage = root.getBoundingClientRect()
+  const parent = (trigger || entry.source)?.closest('.page')
+  const top = rect.top - stage.top, left = rect.left - stage.left
+  const right = stage.right - rect.right, bottom = stage.bottom - rect.bottom
+  const radius = Math.min(rect.height / 2, 28)
+  const timing = { duration: enterDuration, easing: 'cubic-bezier(.3,.8,.25,1)', fill: 'both' }
+  const animations = [root.animate([
+    { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${radius}px)` },
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+  ], timing)]
+  const sources = new Map(Array.from(parent?.querySelectorAll('[data-zoom-id]') || [], el => [el.dataset.zoomId, el]))
+  for (const element of root.querySelectorAll('[data-zoom-id]')) {
+    const from = sources.get(element.dataset.zoomId)
+    const start = from?.getBoundingClientRect(), end = element.getBoundingClientRect()
+    if (!start?.width || !end.width) continue
+    const dx = start.left + start.width / 2 - end.left - end.width / 2
+    const dy = start.top + start.height / 2 - end.top - end.height / 2
+    animations.push(element.animate([{ transform: `translate(${dx}px,${dy}px) scale(${start.width / end.width})` }, { transform: 'none' }], timing))
+  }
+  for (const animation of animations) {
+    animation.pause()
+    animation.currentTime = reverse ? enterDuration : 0
+  }
+  return animations
+}
+
 export function BubblePage({ children, passage, onEntered, onBack }) {
   const stage = useRef(null)
   const run = useRef(null)
@@ -102,7 +134,7 @@ export function BubblePage({ children, passage, onEntered, onBack }) {
     const node = stage.current
     if (!returning && !run.current) node.style.visibility = 'hidden'
     const frame = requestAnimationFrame(() => {
-      const animations = run.current ||= animateDive(stage.current, entry, returning)
+      const animations = run.current ||= (entry.page.insetDive ? animateInset : animateDive)(stage.current, entry, returning)
       node.style.removeProperty('visibility')
       if (!animations.length) { finish(); return }
       animations[0].onfinish = finish

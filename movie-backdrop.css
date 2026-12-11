@@ -11,6 +11,16 @@
 .movie-backdrop:not([data-baked]) .movie-backdrop-base { inset: -12%; filter: blur(5vmax) saturate(1.55); }
 .artwork-flow { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
 
+.artwork-flow[data-ready] { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .credits .artwork-flow { opacity: 0; transition: opacity 240ms ease-out; }
+  .credits .artwork-flow[data-ready] { opacity: 1; }
+  .credits .spatial-detail[data-movie-ready] .detail-world {
+    animation: movie-detail-reveal 180ms ease-out;
+  }
+}
+@keyframes movie-detail-reveal { from { opacity: 0; } to { opacity: 1; } }
+
 /* Glass while the shared sphere renderer is starting, or WebGL is unavailable. */
 .detail-scene:has(.movie-backdrop) .detail-bubble:has(.sphere-face:not([data-ready])),
 .detail-scene:has(.movie-backdrop) .section-pack:not(.wiki-rendered) .section-pearl {

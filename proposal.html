@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" sizes="64x64" href="/hole.png">
+    <title>proposal · rabbithole</title>
+    <link rel="stylesheet" href="./fonts/areal.css">
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #fafafa; color: #414648; }
+      header { max-width: 1600px; margin-inline: auto; padding: 10px clamp(12px, 3vw, 48px); }
+      header a { display: grid; width: 44px; height: 44px; place-items: center; color: inherit; }
+      a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+      article { max-width: 38rem; margin: 0 auto; padding: clamp(8px, 4vh, 48px) 20px 6rem; font-size: 1.0625rem; line-height: 1.6; }
+      h1 { margin: 0 0 2rem; font-size: clamp(2rem, 5vw, 3rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; }
+      p { margin: 0 0 1.1em; }
+      blockquote { margin: 0 0 2rem; color: #6b7174; }
+      article a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+    </style>
+  </head>
+  <body>
+    <header><a href="/" aria-label="Back to index"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m12.5 4-6 6 6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></header>
+    <article>
+      <h1>proposal</h1>
+      <blockquote><p><em>“In another moment down went Alice after it, never once considering how in the world she was to get out again.”</em> — Lewis Carroll, Alice in Wonderland (1865)</p></blockquote>
+      <p>What does it mean to go down a rabbithole online? The best-known home of this phenomenon is perhaps Wikipedia, which even has a <a href="https://en.wikipedia.org/wiki/Wiki_rabbit_hole">page</a> dedicated to it. I’ve often done this myself, following a trail of hyperlinks deeper and deeper. It also happens when simply browsing the web from site to site, though much less often now. Perhaps this is due to the “death of the website”: we all browse the same four or five walled-garden apps that erode our attention span over time. However! These rabbitholing experiences, when I go deep into the intricacies of a topic, make an unexpected connection, or end up far from where I started, felt to me like the web “at its best” -- and so I became interested in whether we could enable more of them.</p>
+      <p>After exploring different lenses to approach the verb with, I landed on media tracking. As a user of Letterboxd, Last.fm and Goodreads, I’m fascinated by recent uptick in the use of media tracking software. While I enjoy using these services, I often find my interaction with them limiting. I might watch a movie, read some reviews, rate and log it on Letterboxd, but it often it ends there. I could embark on the rabbithole journey myself, yet mostly I find myself <em>not</em> doing that, instead relying on algorithms to serve me content about what I’ve consumed. I wondered if I could intervene and create more intentional engagement with a piece of media <em>across</em> formats, drawing on the long tradition of liner notes, director’s commentaries, long-reads and scribbled annotations in page margins.</p>
+      <p>An accidental rabbithole illustrates my point. Once, browsing YouTube, I stumbled across a live performance of ‘Teenage Dirtbag’ by Wheatus. The next suggested video was VICE’s “The Story of ‘Teenage Dirtbag’ by Wheatus”. I clicked on that too. I learned that the term dirtbag came from a Rolling Stone article about a gruesome murder in the songwriter’s hometown: the story of Ricky Kasso, who killed his classmate Gary Lauwers. By this point, I was intruiged. I opened a new tab and found the Wikipedia page about the case -- which taught me that it became a sensational news story during the satanic panic around rock music. That page linked to the original <a href="https://davidbreskin.com/magazinespdf/kidsinthedark.pdf">1984 story</a>, in all its scanned glory, on the journalist David Breskin’s website. It was a moving piece of journalism, very human in its treatment of the teenagers involved. I became curious: how many other connections and unexpected discoveries might exist across the media I consume?</p>
+      <p>While researching, I resonated with John Berger’s Ways of Seeing (1972), specifically the idea of recontextualization: “the meaning of an image is changed according to what one sees immediately beside it or what comes immediately after it.” On its surface, this sounds obvious, but it underpins the logic of the whole project: learning something new about what we already know can change the way we watch a film, hear a song or reread a book -- and in some cases, affect us quite deeply.</p>
+      <p><em>rabbithole</em> lets a user import their watching, listening or reading history from various services and explore it. In the background, the system continually gathers context, pulling from the open web and public internet infrastructure (TMDB, MusicBrainz etc.) to weave a rich tapestry around each piece of media. It also crosslinks <em>between</em> media. But who has time to sit down and intentionally browse such an experience in 2026? People are busy. So the other half of the application repurposes the interaction of the infinite feed for less nefarious purposes:  A “For You” page based on your personal media archive that serves jumping-off points for rabbitholing.</p>
+      <p>I hope to keep developing rabbithole until it becomes something I genuinely want to use, and to build out recommendations and new discoveries, which aren’t as developed currently. Most importantly, I hope it can create more intentional engagement with media, and nudge us to actually read that book, watch that movie or listen to that album. It’s an opinionated piece of software, but one that is hopefully fun to use.</p>
+    </article>
+  </body>
+</html>
