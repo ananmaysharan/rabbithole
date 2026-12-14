@@ -158,6 +158,7 @@ nav { display: flex; gap: 8px; }
 .glass-button:hover { color: #12191c; }
 .glass-button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .feed-close { right: var(--back-inset); opacity: 0; }
+.reader-back { position: fixed; left: var(--back-inset); z-index: 2; }
 .feed-back { left: var(--back-inset); opacity: 0; }
 .feed-reader[data-full] :is(.feed-back, .feed-close) { opacity: 1; }
 .feed-reader-scroll {
@@ -233,6 +234,19 @@ nav { display: flex; gap: 8px; }
      so each level is darker than the last while pills look the same at every level. */
   /* On top of the pill's colour, each level adds 10% black, fading in as it grows. */
   border: 0; background: linear-gradient(var(--level-shade, rgb(0 0 0 / 10%)) 0 0), var(--pill-tint); color: white;
+}
+/* Web reader: compress the rims of deep stacks to preserve reading space. */
+.feed-linked-site[data-stack][open] {
+  --rim: min(9px, 1.6vmin, 16vmin / (var(--levels) + 4));
+  /* All arcs share a center: each step outward adds one rim to the radius. */
+  --inner-radius: min(20px, 4vmin);
+  inset: calc(var(--level) * var(--rim));
+  width: auto; height: auto;
+  border-radius: calc(var(--inner-radius) + (var(--levels) - var(--level)) * var(--rim));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 25%), inset 0 2px 6px rgb(0 0 0 / 40%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feed-linked-site[data-stack] { transition: inset 240ms ease-out, border-radius 240ms ease-out; }
 }
 /* The clicked pill's words, held in place at the start of the grow, then faded out. */
 .linked-ghost {

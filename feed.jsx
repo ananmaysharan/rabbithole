@@ -220,7 +220,7 @@ function FeedReader({ cardRef, surface, preview, animate, expanded, onClosed, on
   }, [expanded, onClosed, animate, preview])
   return <dialog className="feed-reader" ref={dialog} aria-labelledby="feed-reader-title"
 >
-    <button className="glass-button feed-back" aria-label="Back to feed" autoFocus onClick={onClose}><BackGlyph /></button>
+    {desktop && <button className="glass-button feed-back" aria-label="Back to feed" autoFocus onClick={onClose}><BackGlyph /></button>}
     <button className="glass-button feed-close" aria-label="Close article" onClick={onClose}><CloseGlyph /></button>
   </dialog>
 }
@@ -360,7 +360,7 @@ function LinkedPage({ href, endpoint, label, source, domain, grown, renderLink, 
   </>
 }
 
-function LinkedSite({ site, depth, movie, publication, currentPage, renderLink, trail, leaving, onGone, close, closeAll }) {
+function LinkedSite({ site, depth, count, movie, publication, currentPage, renderLink, trail, leaving, onGone, close, closeAll }) {
   const ref = useRef(null)
   const motion = useRef(null)
   // Lay out the article body only after the grow, so it can't stall the animation.
@@ -398,30 +398,39 @@ function LinkedSite({ site, depth, movie, publication, currentPage, renderLink, 
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog.show()
-    if (site.popup) return popUp(dialog)
+    if (desktop && site.popup) return popUp(dialog)
     setGrown(false)
-    // The pill itself grows to fill the screen, keeping its own corner radius.
+    // The pill grows into the dialog's actual bounds, including any stacked rims.
     const [left, top, right, bottom] = site.rect || [site.x, site.y, site.x, site.y]
     const radius = site.radius ?? 8
     const pill = { x: left * innerWidth, y: top * innerHeight, w: (right - left) * innerWidth, h: (bottom - top) * innerHeight }
     // The page below (the feed article, or the previous linked page) is wiped only where the pill covers it.
     const below = depth ? document.querySelector(`.feed-linked-site[data-depth="${depth - 1}"]`) : document.querySelector('dialog.feed-reader[open]')
     const article = below?.querySelector(depth ? '.linked-copy' : '.feed-reader-scroll')
-    const box = article?.getBoundingClientRect()
-    const hole = ({ x, y, w, h }) => {
+    if (!desktop && below) below.inert = true
+    let box, target, corner
+    const hole = ({ x, y, w, h }, rounding) => {
       x -= box.left; y -= box.top
-      const r = Math.min(radius, w / 2, h / 2)
+      const r = Math.min(rounding, w / 2, h / 2)
       return `path(evenodd, "M0 0 H${box.width} V${box.height} H0 Z M${x + r} ${y} H${x + w - r} A${r} ${r} 0 0 1 ${x + w} ${y + r}` +
         ` V${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} H${x + r} A${r} ${r} 0 0 1 ${x} ${y + h - r}` +
         ` V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z")`
     }
     const ghost = dialog.querySelector('.linked-ghost')
     const content = dialog.querySelectorAll(':scope > :not(.linked-ghost)')
-    // k = 0 is the pill, k = 1 the full screen. One function sets both clips, so they never drift apart.
+    // Work in viewport coordinates for both clips, then offset each into its own layer.
     function frameAt(k) {
-      const rect = { x: pill.x * (1 - k), y: pill.y * (1 - k), w: pill.w + (innerWidth - pill.w) * k, h: pill.h + (innerHeight - pill.h) * k }
-      dialog.style.clipPath = `inset(${rect.y}px ${innerWidth - rect.x - rect.w}px ${innerHeight - rect.y - rect.h}px ${rect.x}px round ${radius}px)`
-      if (article) article.style.clipPath = hole(rect)
+      const x = pill.x + (target.left - pill.x) * k
+      const y = pill.y + (target.top - pill.y) * k
+      const w = pill.w + (target.width - pill.w) * k
+      const h = pill.h + (target.height - pill.h) * k
+      const rounding = radius + (corner - radius) * k
+      dialog.style.clipPath = `inset(${y - target.top}px ${target.right - x - w}px ${target.bottom - y - h}px ${x - target.left}px round ${rounding}px)`
+      if (article) {
+        article.style.clipPath = hole({ x, y, w, h }, rounding)
+        // Fade any text left in the narrow rim as the frame settles.
+        if (!desktop) article.style.opacity = Math.min(1, (1 - k) / .15)
+      }
       // The pill's own words stay put, then fade as the page fills; the new page fades in behind them.
       if (ghost) ghost.style.opacity = Math.max(0, 1 - k / .35)
       for (const node of content) node.style.opacity = Math.min(1, Math.max(0, (k - .3) / .7))
@@ -439,33 +448,56 @@ function LinkedSite({ site, depth, movie, publication, currentPage, renderLink, 
     }
     const ease = cubicBezier('cubic-bezier(.82,0,.55,1)')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let frame
+    let frame, progress = 0
     // Play the grow forwards, or the same curve backwards to shrink into the pill.
     function play(forwards, done) {
       cancelAnimationFrame(frame)
       if (still) { done(); return }
+      target = dialog.getBoundingClientRect()
+      box = article?.getBoundingClientRect()
+      corner = desktop ? radius : parseFloat(getComputedStyle(dialog).borderTopLeftRadius)
+      if (ghost && !desktop) {
+        ghost.style.left = pill.x - target.left - dialog.clientLeft + 'px'
+        ghost.style.top = pill.y - target.top - dialog.clientTop + 'px'
+        ghost.style.width = pill.w + 'px'
+        ghost.style.height = pill.h + 'px'
+      }
       const start = performance.now()
+      const from = progress
       const step = now => {
-        const t = Math.min(1, (now - start) / 850)
-        frameAt(forwards ? ease(t) : ease(1 - t))
-        if (t < 1) frame = requestAnimationFrame(step)
+        const elapsed = (now - start) / 850
+        progress = forwards ? Math.min(1, from + elapsed) : Math.max(0, from - elapsed)
+        frameAt(ease(progress))
+        if (progress !== (forwards ? 1 : 0)) frame = requestAnimationFrame(step)
         else done()
       }
       step(start)
     }
     play(true, covered)
-    motion.current = { shrink: done => { dialog.removeAttribute('data-covering'); below?.removeAttribute('data-covered'); play(false, done) } }
+    motion.current = { shrink: done => {
+      dialog.removeAttribute('data-covering')
+      below?.removeAttribute('data-covered')
+      play(false, done)
+      return () => { if (motion.current) play(true, covered) }
+    } }
     return () => {
       cancelAnimationFrame(frame)
       motion.current = null
       article?.style.removeProperty('clip-path')
+      if (!desktop && below) {
+        below.inert = false
+        article?.style.removeProperty('opacity')
+      }
       dialog.removeAttribute('data-covering')
       below?.removeAttribute('data-covered')
       dialog.close()
     }
   }, [site, depth])
   useLayoutEffect(() => {
-    if (leaving) motion.current?.shrink(() => onGone(depth))
+    if (leaving) {
+      const cancel = motion.current?.shrink(() => onGone(depth))
+      if (!desktop) return cancel
+    }
   }, [leaving, onGone, depth])
   // Stay a screen ahead here too, so the next level opens with its text ready.
   useEffect(() => {
@@ -489,19 +521,20 @@ function LinkedSite({ site, depth, movie, publication, currentPage, renderLink, 
     return () => { observer.disconnect(); mutations.disconnect() }
   }, [grown, leaving, movie])
   const domain = new URL(site.href).hostname
-  if (site.popup) return <dialog ref={ref} className="feed-linked-site popup" data-depth={depth} aria-label={site.label || domain}
+  if (desktop && site.popup) return <dialog ref={ref} className="feed-linked-site popup" data-depth={depth} aria-label={site.label || domain}
     onClick={event => { if (event.target === event.currentTarget) close() }}>
     <button className="glass-button linked-close" onClick={close} aria-label="Close"><CloseGlyph /></button>
     <MiniWindow href={site.popup} load={grown} />
   </dialog>
-  return <dialog ref={ref} className="feed-linked-site" data-depth={depth} aria-label={publication?.article.title || site.label || domain}
->
+  return <dialog ref={ref} className="feed-linked-site" data-depth={depth}
+    style={desktop ? undefined : { '--level': depth + 1, '--levels': count }}
+    data-stack={desktop ? undefined : ''} aria-label={publication?.article.title || site.label || domain}>
     {site.rect && <span className="linked-ghost" aria-hidden="true" style={{
       left: site.rect[0] * 100 + '%', top: site.rect[1] * 100 + '%',
       width: (site.rect[2] - site.rect[0]) * 100 + '%', height: (site.rect[3] - site.rect[1]) * 100 + '%',
       font: site.font, paddingInline: site.paddingInline,
     }}>{site.label}</span>}
-    <button className="glass-button linked-back" onClick={close} autoFocus aria-label="Back to article"><BackGlyph /></button>
+    {desktop && <button className="glass-button linked-back" onClick={close} autoFocus aria-label="Back to article"><BackGlyph /></button>}
     <button className="glass-button linked-close" onClick={closeAll} aria-label="Close article"><CloseGlyph /></button>
     <article className="linked-copy" data-video={videoEmbed(site.href) ? '' : undefined}>
       {/* A video is just the player, centred, with no heading or source line. */}
@@ -695,12 +728,15 @@ const Slide = memo(function Slide({ item, active, index, onOpen, expanded, onClo
     </>, surface)}
     {inReader && layered(layer, <>
     <FeedReader expanded={expanded} onClosed={setRetainReader} cardRef={card} surface={surface} preview={preview} animate={openedFromCard.current} onClose={onClose} />
+    {/* Float above the animated dialogs. Film and album pages already provide Back. */}
+    {!desktop && !layer && expanded && <button className="glass-button reader-back" autoFocus
+      aria-label={sites.length ? 'Back to article' : 'Back to feed'} onClick={onClose}><BackGlyph /></button>}
     {shownSites.map((site, depth) => {
       const linked = publicationAt(site.href)
       // How you got here: the feed card, then each link opened on the way.
       const trail = [{ feed: movie.title, article: publication.article.title, url: publication.article.url },
         ...shownSites.slice(0, depth + 1).map(step => ({ link: step.label, url: step.href }))]
-      return <LinkedSite key={depth + site.href} depth={depth} site={site} trail={trail} leaving={depth >= sites.length} onGone={dropSite}
+      return <LinkedSite key={depth + site.href} depth={depth} count={shownSites.length} site={site} trail={trail} leaving={depth >= sites.length} onGone={dropSite}
         movie={movie} publication={linked} currentPage={linked === publication ? page : undefined} renderLink={readerLink}
         close={() => history.back()} closeAll={() => history.go(-(sites.length + (history.state?.feedReader ? 1 : 0)))} />
     })}</>)}
